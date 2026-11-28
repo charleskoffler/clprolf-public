@@ -1,8 +1,10 @@
+<!-- VVERSION 3.9 -->
+
 # Formalisation axiomatique d'une topologie logicielle orientée objet et vérification statique des domaines : le modèle Clprolf
 
 Axiomatic Formalization of an Object-Oriented Software Topology and Static Domain Verification: The Clprolf Model
 
-**Version :** v1.3 (Novembre 2026)  
+**Version :** v1.4 (Novembre 2026)  
 **Domaine principal :** Software Design  
 **Domaines secondaires :** Theory of computation — Logic and verification *(Logique et vérification formelle)* ; Software notations and tools — Domain-specific languages *(Langages dédiés / EDSL)*  
 **Mots-clés :** Software Topology, Architectural Verification, Domain Invariance, First-Order Logic, Axiomatic Formalization, Static Analysis, Embedded DSL (EDSL), Domain-Driven Design (DDD), ArchUnit, Clprolf
@@ -324,6 +326,7 @@ $$\mathcal{M}_{\text{global}} = \{ \mathcal{M}_h \mid h \in \mathcal{H} \}$$
 * $\text{Annote}(elem, \alpha)$ : L'élément POO ($elem \in \mathcal{C}_{\text{poo}} \cup \mathcal{I}_{\text{poo}}$) porte l'annotation $\alpha$.
 * $\text{Realise}(elem_{\text{poo}}, comp_{\text{formel}})$ : Le code POO concrétise le composant ou l'interface formelle.
 * $\text{InjectDepend}(cl_1, cl_2)$ : La classe $cl_1$ injecte une dépendance $cl_2$.
+* $\text{ImplementePOO}(cl, int)$ : La classe POO $cl \in \mathcal{C}_{\text{poo}}$ implémente directement l'interface POO $int \in \mathcal{I}_{\text{poo}}$.
 
 ---
 
@@ -503,9 +506,13 @@ $$\begin{aligned} \forall i, t \in \mathcal{I} \; &\Big( \text{Trait}(t) \land \
 
 $$\forall t, i \in \mathcal{I} \; \Big( \text{Trait}(t) \land \text{HeriteDirect}(t, i) \implies \text{Trait}(i) \Big)$$
 
-### Axiome 6 - Invariance du domaine lors de l'héritage des familles entre elles
+### Axiome 6 - Invariance du domaine lors de l'héritage entre familles
 
 $$\forall f_1, f_2 \in \mathcal{I} \; \Big( \text{HeriteDirect}(f_1, f_2) \land \text{Famille}(f_1) \land \text{Famille}(f_2) \implies \text{MemeDomaineFamille}(f_1, f_2) \Big)$$
+
+### Axiome 6b - Préservation de la polarité lors de l'héritage entre familles
+
+$$\begin{aligned} \forall f_1, f_2 \in \mathcal{I} \; &\Big( \text{HeriteDirect}(f_1, f_2) \land \text{Famille}(f_1) \land \text{Famille}(f_2) \implies \\ &\big( (\text{TargetMetier}(f_1) \iff \text{TargetMetier}(f_2)) \land (\text{TargetTech}(f_1) \iff \text{TargetTech}(f_2)) \land \\ & (\text{TargetAgentSyst}(f_1) \iff \text{TargetAgentSyst}(f_2)) \big) \Big) \end{aligned}$$
 
 ### Axiome 7 - Transmission de l'héritage direct à la famille miroir
 
@@ -539,53 +546,103 @@ Pour toute famille $f$ et tout trait $t$, si $f$ hérite de $t$ (directement ou 
 
 $$\begin{aligned} \forall f, t \in \mathcal{I} \; &\Big( \text{Famille}(f) \land \text{Trait}(t) \land \text{HeriteStar}(f, t) \implies \big( \text{TargetMetier}(f) \implies \text{TargetMetier}(t) \big) \land \\  &\big( \text{TargetTech}(f) \implies \text{TargetTech}(t) \big) \land \big( \text{TargetAgentSyst}(f) \implies \text{TargetAgentSyst}(t) \big) \Big) \end{aligned}$$
 
-*Preuve déductive (Récurrence structurelle, en notant $\text{Target}(x)$ de manière générique pour chacun des prédicats $\text{TargetMetier}(x)$, $\text{TargetTech}(x)$ et $\text{TargetAgentSyst}(x)$) :*
+*Preuve déductive (Récurrence structurelle sur la longueur du chemin $k \ge 1$, puisque $f \neq t$ par disjonction des familles et des traits ; en notant $\text{Target}(x)$ de manière générique pour chacun des prédicats $\text{TargetMetier}(x)$, $\text{TargetTech}(x)$ et $\text{TargetAgentSyst}(x)$) :*
 
-$$\begin{array}{rll} 1. & \text{Famille}(f) \land \text{Trait}(t) \land \text{HeriteStar}(f, t) & \text{[Hypothèse]} \\ 2. & \text{Cas de base } (k=1) : \text{HeriteDirect}(f, t) \implies \text{Target}(f) \implies \text{Target}(t) & \text{[Application directe de l'Axiome 4]} \\ 3. & \text{Pas récursif } (k+1) : \exists i \in \mathcal{I} \; (\text{HeriteStar}(f, i) \land \text{HeriteDirect}(i, t)) & \text{[Décomposition de la chaîne d'interfaces]} \\ 4. & \text{Trait}(i) \land \text{Trait}(t) & \text{[Axiome 5 — Propagation du statut de trait]} \\ 5. & \text{HeriteStar}(f, i) \implies \text{Target}(f) \implies \text{Target}(i) & \text{[Hypothèse de récurrence]} \\ 6. & \text{HeriteDirect}(i, t) \implies \text{Target}(i) \implies \text{Target}(t) & \text{[Axiome 4 appliqué sur } i \to t \text{]} \\ 7. & \text{Target}(f) \implies \text{Target}(t) & \text{[Transitivité de l'implication]} \\ \hline \therefore & \text{HeriteStar}(f, t) \implies \big( \text{TargetMetier}(f) \implies \text{TargetMetier}(t) \big) \land \dots & \blacksquare \end{array}$$
+$$\begin{array}{rll} 1. & \text{Famille}(f) \land \text{Trait}(t) \land \text{HeriteStar}(f, t) & \text{[Hypothèse]} \\ 2. & \text{Cas de base } (k=1) : \text{HeriteDirect}(f, t) \implies \big(\text{Target}(f) \implies \text{Target}(t)\big) & \text{[Application directe de l'Axiome 4]} \\ 3. & \text{Pas récursif } (k+1) : \exists i \in \mathcal{I} \; \big(\text{HeriteStar}(f, i) \land \text{HeriteDirect}(i, t)\big) & \text{[Décomposition de la chaîne d'interfaces]} \\ 4. & \text{Trait}(i) \lor \text{Famille}(i) & \text{[Partition de } \mathcal{I} \text{ en traits et familles]} \\ 5. & \text{Target}(f) \implies \text{Target}(i) & \text{[Hypothèse de récurrence si Trait(i) ; Axiomes 5 et 6b si Famille(i)]} \\ 6. & \text{HeriteDirect}(i, t) \implies \big(\text{Target}(i) \implies \text{Target}(t)\big) & \text{[Axiome 4 appliqué sur } i \to t \text{]} \\ 7. & \text{Target}(f) \implies \text{Target}(t) & \text{[Transitivité de l'implication]} \\ \hline \therefore & \text{HeriteStar}(f, t) \implies \big( \text{TargetMetier}(f) \implies \text{TargetMetier}(t) \big) \land \dots & \blacksquare \end{array}$$
+
+**Remarque (Stratification en deux phases des chemins d'une famille vers un trait).** Comme l'**Axiome 5** interdit aux traits d'hériter de familles, un chemin d'héritage partant d'une famille $f$ vers un trait $t$ ne peut jamais entrelacer des familles et des traits (des motifs tels que $f \to t' \to f'$ sont impossibles). Tout chemin dans $\text{HeriteStar}(f, t)$ est donc strictement stratifié en deux phases contiguës :
+
+$$
+\underbrace{f = f_1 \longrightarrow \dots \longrightarrow f_r}_{\text{Préfixe pur de familles } (\mathcal{F})} \longrightarrow \underbrace{t_1 \longrightarrow \dots \longrightarrow t_m = t}_{\text{Suffixe pur de traits } (\mathcal{T})} \qquad (r \ge 1, \; m \ge 1)
+$$
+
+Cela explique l'étape 5 de la récurrence : chaque fois que le prédécesseur immédiat $i$ de $t$ est encore une famille ($r \ge 2$), l'**Axiome 5** garantit que chaque nœud de la sous-chaîne $f \to \dots \to i$ est également une famille, ce qui permet à l'**Axiome 6b** de préserver la polarité cible étape par étape sur tout le préfixe de familles avant que l'**Axiome 4** ne régisse la transition vers les traits.
 
 ---
 
 #### Lemme 2 — Plongement des graphes de même domaine conceptuel, des composants vers les familles
 
-Pour tous composants en relation d'héritage transitive, il existe de façon unique leurs interfaces de famille miroirs, et ces dernières conservent exactement la même relation d'héritage transitive. Le graphe des composants de même domaine conceptuel se trouve dans le graphe des familles miroirs de même domaine.
+Pour tous composants liés par une relation d'héritage transitif, leurs interfaces familles miroirs existent de manière unique et préservent exactement cette même relation d'héritage transitif. Le graphe des composants appartenant au même domaine conceptuel s'inscrit au sein du graphe des familles miroirs du même domaine.
 
 $$\begin{aligned} \forall c_1, c_2 \in \mathcal{C} \; &\Big( \text{HeriteStarComposant}(c_1, c_2) \implies \exists! f_1, \exists! f_2 \in \mathcal{I} \; \big( \text{Famille}(f_1) \land \text{Famille}(f_2) \land \\ &\text{MiroirDe}(f_1, c_1) \land \text{MiroirDe}(f_2, c_2) \land \text{HeriteStar}(f_1, f_2) \big) \Big) \end{aligned}$$
 
-*Démonstration déductive :*
+*Preuve déductive :*
 
-$$\begin{aligned} \begin{array}{rll} 1. & \text{HeriteStarComposant}(c_1, c_2) & \text{[Hypothèse : relation d'héritage transitive dans } \mathcal{C} \text{]} \\  2. & \text{MiroirDe}(f_1, c_1) \land \text{MiroirDe}(f_2, c_2) & \text{[Axiomes 2 et 3 — Ancrage miroir (1:1)]} \\  3. & \text{Cas de base } (k=0) : c_1 = c_2 \implies f_1 = f_2 \implies \text{HeriteStar}(f_1, f_1) & \text{[Réflexivité de l'héritage]} \\  4. & \text{Pas récursif } (k+1) : \exists p \in \mathcal{C} \; (\text{HeriteStarComposant}(c_1, p) \land \\&\text{HeriteDirectComposant}(p, c_2)) & \text{[Décomposition de la chaîne]} \\  5. & \exists! f_p \in \mathcal{I} \quad \text{Famille}(f_p) \land \text{MiroirDe}(f_p, p) & \text{[Axiomes 2 et 3 — Ancrage miroir]} \\  6. & \text{HeriteStar}(f_1, f_p) & \text{[Hypothèse de récurrence]} \\  7. & \text{HeriteDirect}(f_p, f_2) & \text{[Axiome 7 — Propagation de l'héritage direct]} \\  8. & \text{HeriteStar}(f_1, f_2) & \text{[Transitivité de l'héritage dans } \mathcal{F} \text{]} \\  \hline \therefore & \text{HeriteStar}(f_1, f_2) & \blacksquare \end{array} \end{aligned} $$
-
----
-
-#### Lemme 3 — Filiation fermée des familles d'accès
-
-Pour tout objet $o$ manipulé sous un type statique de famille $f$, la famille $f$ appartient nécessairement au cône ascendant d'héritage ($\text{HeriteStar}$) de la famille miroir unique $f'$ associée à la classe concrète $c$ de $o$.
-
-$$\begin{aligned} \forall o \in \mathcal{O}, \forall f \in \mathcal{I} \; \Big( \text{TypeStatique}(o, f) \land \text{Famille}(f) \implies \exists! c \in \mathcal{C}, \exists! f' \in \mathcal{I} \; \Big( & \text{InstanceDe}(o, c) \land \text{Famille}(f') \land \\ & \text{MiroirDe}(f', c) \land \text{HeriteStar}(f', f) \Big) \end{aligned}$$
-
-*Démonstration déductive :*
-
-$$\begin{aligned} \begin{array}{rll} 1. & \text{TypeStatique}(o, f) \land \text{Famille}(f) & \text{[Hypothèse]} \\  2. & \exists! c \in \mathcal{C} \quad \text{InstanceDe}(o, c) & \text{[Instance POO dynamique unique]} \\  3. & \exists! f' \in \mathcal{I} \quad \text{Famille}(f') \land \text{MiroirDe}(f', c) & \text{[Axiomes 2 \& 3 — Unicité de la famille miroir]} \\  4. & \forall f'' \in \mathcal{I} \quad (\text{Famille}(f'') \land \text{ImplementeDirect}(c, f'') \implies f'' = f') & \text{[Axiome 2 — Ancrage unique du composant]} \\  5. & \text{HeriteStar}(f', f) & \text{[Résolution POO : } f \text{ est nécessairement satisfait via } f' \text{]} \\  \hline \therefore & \exists! c \in \mathcal{C}, \exists! f' \in \mathcal{I} \; \Big( \text{InstanceDe}(o, c) \land \text{Famille}(f') \land \text{MiroirDe}(f', c) \land \\&\text{HeriteStar}(f', f) \Big) & \blacksquare \end{array} \end{aligned}$$
+$$\begin{aligned} \begin{array}{rll} 1. & \text{HeriteStarComposant}(c_1, c_2) & \text{[Hypothèse : relation d'héritage transitif dans } \mathcal{C} \text{]} \\  2. & \exists! f_1, \exists! f_2 \in \mathcal{I} \quad \text{Famille}(f_1) \land \text{Famille}(f_2) \land & \\ & \quad \text{MiroirDe}(f_1, c_1) \land \text{MiroirDe}(f_2, c_2) & \text{[Axiomes 2 et 3 (Section V) — Ancrage miroir unique]} \\  3. & \text{Cas de base } (k=0) : c_1 = c_2 \implies f_1 = f_2 \implies \text{HeriteStar}(f_1, f_1) & \text{[Unicité du miroir et réflexivité de l'héritage]} \\  4. & \text{Pas récursif } (k+1) : \exists p \in \mathcal{C} \; \big(\text{HeriteStarComposant}(c_1, p) \land & \\ & \quad \text{HeriteDirectComposant}(p, c_2)\big) & \text{[Décomposition de la chaîne d'héritage dans } \mathcal{C} \text{]} \\  5. & \exists! f_p \in \mathcal{I} \quad \text{Famille}(f_p) \land \text{MiroirDe}(f_p, p) & \text{[Axiomes 2 et 3 (Section V) — Ancrage miroir unique]} \\  6. & \text{HeriteStar}(f_1, f_p) & \text{[Hypothèse de récurrence]} \\  7. & \text{HeriteDirect}(f_p, f_2) & \text{[Axiome 7 (Section V) — Propagation de l'héritage direct]} \\  8. & \text{HeriteStar}(f_1, f_2) & \text{[Transitivité de l'héritage dans } \mathcal{I} \text{]} \\  \hline \therefore & \exists! f_1, \exists! f_2 \in \mathcal{I} \; \big( \text{Famille}(f_1) \land \text{Famille}(f_2) \land & \\ & \quad \text{MiroirDe}(f_1, c_1) \land \text{MiroirDe}(f_2, c_2) \land \text{HeriteStar}(f_1, f_2) \big) & \blacksquare \end{array} \end{aligned}$$
 
 ---
 
-#### Lemme 4 — Confinement hiérarchique des traits
+**Lemme 3 (Projection du typage statique à travers les miroirs).**
 
-Pour tout objet $o$ manipulé sous un type statique de trait $t$, le trait $t$ se retrouve nécessairement dans la relation d'héritage d'une famille pivot $f$ ($\text{HeriteStar}(f, t)$) située dans le cône ascendant de la hiérarchie miroir $f'$ de la classe concrète $c$ de $o$.
+Pour tout objet $o$ manipulé sous un type statique de famille $f$, la famille $f$ appartient nécessairement au cône d'héritage ascendant ($\text{HeriteStar}$) de l'unique famille miroir $f'$ associée au composant concret $c$ de $o$.
+
+$$\begin{aligned} \forall o \in \mathcal{O}, \forall f \in \mathcal{I} \; \Big( \text{TypeStatique}(o, f) \land \text{Famille}(f) \implies \exists! c \in \mathcal{C}, \exists! f' \in \mathcal{I} \; \Big( & \text{InstanceDe}(o, c) \land \text{Famille}(f') \land \\ & \text{MiroirDe}(f', c) \land \text{HeriteStar}(f', f) \Big) \Big) \end{aligned}$$
+
+**Démonstration.** Nous procédons directement à partir des axiomes de Clprolf en établissant d'abord l'unique composant concret $c$ et l'unique famille miroir $f'$, puis en effectuant une disjonction de cas sur la nature structurelle de $f$ et sa relation avec $c$ :
+
+1. **Hypothèses et existence/unicité de $c$ et $f'$ :** Supposons que $\text{TypeStatique}(o, f)$ et $\text{Famille}(f)$ soient vérifiés pour un objet $o \in \mathcal{O}$ et une famille $f \in \mathcal{I}$. Tout objet à l'exécution $o \in \mathcal{O}$ est instancié à partir d'un unique composant concret $c \in \mathcal{C}$ ($\text{InstanceDe}(o, c)$). Par l'**Axiome 2**, $c$ hérite directement d'une seule famille — son unique famille miroir $f' \in \mathcal{I}$ satisfaisant $\text{Famille}(f')$ et $\text{MiroirDe}(f', c)$ — et d'aucun trait. Il reste à montrer que $\text{HeriteStar}(f', f)$.
+2. **Première disjonction de cas (tiers exclu sur l'existence d'un composant miroir pour $f$) :**
+  - *Cas 1 :* $\exists c_2 \in \mathcal{C},\ \text{MiroirDe}(f, c_2)$ ($f$ est la famille miroir d'un composant concret $c_2$).
+  - *Cas 2 :* $\neg \exists c_2 \in \mathcal{C},\ \text{MiroirDe}(f, c_2)$ ($f$ est une famille purement abstraite sans composant miroir).
+3. **Cas 1 ($\exists c_2 \in \mathcal{C},\ \text{MiroirDe}(f, c_2)$) :** Nous appliquons une seconde disjonction de cas par le principe du tiers exclu selon que $c$ hérite concrètement de $c_2$ dans $\mathcal{C}$ ou non :
+  - **Sous-cas 1a ($\text{HeriteStarComposant}(c, c_2)$) :** Ici, $c$ hérite transitivement de $c_2$ dans l'arbre des composants concrets $\mathcal{C}$. Puisque $\text{MiroirDe}(f', c)$ et $\text{MiroirDe}(f, c_2)$, l'application du **Lemme 2** (plongement de $\mathcal{C}$ dans le graphe des familles sur $\mathcal{I}$) projette directement ce chemin d'héritage concret sur les familles :
+
+    $$
+    \text{HeriteStar}(f', f)
+    $$
+
+  - **Sous-cas 1b ($\neg \text{HeriteStarComposant}(c, c_2)$) :** Ici, $c$ n'hérite *pas* concrètement de $c_2$ dans $\mathcal{C}$, de sorte que $\text{TypeStatique}(o, f)$ ne peut pas provenir de l'héritage des composants concrets vers $c_2$. Par conséquent, le lien de sous-typage vers $f$ doit entrer dans $\mathcal{I}$ via un certain contrat $f_0 \in \mathcal{I}$ directement hérité par $c$ ou par un ancêtre concret $c_1 \in \mathcal{C}$ ($\text{HeriteStarComposant}(c, c_1)$) tel que $\text{HeriteStar}(f_0, f)$. Par l'**Axiome 2** (aucun héritage de trait, et une unique famille miroir directement héritée), $f_0$ est soit $f'$ lui-même (lorsque $c_1 = c$), soit la famille miroir de $c_1$ — auquel cas le **Lemme 2** donne $\text{HeriteStar}(f', f_0)$. Par transitivité, on obtient immédiatement :
+
+    $$
+    \text{HeriteStar}(f', f)
+    $$
+
+4. **Cas 2 ($\neg \exists c_2 \in \mathcal{C},\ \text{MiroirDe}(f, c_2)$) :** Ici, $f$ n'a pas de composant miroir dans $\mathcal{C}$, de sorte que $\text{TypeStatique}(o, f)$ entre à nouveau dans $\mathcal{I}$ par un certain contrat $f_0 \in \mathcal{I}$ directement hérité par $c$ ou par un ancêtre concret $c_1 \in \mathcal{C}$ ($\text{HeriteStarComposant}(c, c_1)$) avec $\text{HeriteStar}(f_0, f)$. Par l'**Axiome 2** et le **Lemme 2**, $f_0$ est soit $f'$ (si $c_1 = c$), soit une famille miroir ancêtre satisfaisant $\text{HeriteStar}(f', f_0)$, et par transitivité :
+
+    $$
+    \text{HeriteStar}(f', f)
+    $$
+
+5. **Conclusion :** Puisque le Sous-cas 1a, le Sous-cas 1b et le Cas 2 épuisent toutes les possibilités logiques et que chacun conduit à $\text{HeriteStar}(f', f)$, le couple unique $(c, f')$ satisfait inconditionnellement les quatre conjonctions. $\blacksquare$
+
+**Remarque (Démêlage des chemins de sous-typage de la POO).** Dans les langages orientés objet traditionnels (tels que Java ou C#), le polymorphisme de sous-typage vers une interface $f$ résulte de deux mécanismes enchevêtrés : l'héritage concret de classes (hériter d'une super-classe qui implémente directement ou indirectement $f$) et l'héritage abstrait d'interfaces (implémenter une interface ou un trait qui étend $f$). Autoriser les classes concrètes à implémenter des interfaces ou des traits arbitraires à n'importe quel niveau brouille la frontière entre la hiérarchie d'implémentation et la hiérarchie des contrats. Clprolf élimine cet enchevêtrement via l'**Axiome 2**, qui interdit aux composants d'hériter de traits et restreint chaque composant $c$ à hériter d'une seule famille — son unique famille miroir $f'$. Par conséquent, la démonstration du Lemme 3 isole proprement les deux mécanismes : le **Sous-cas 1a** rend compte du sous-typage soutenu par l'héritage des composants concrets (projeté par le **Lemme 2**), tandis que le **Sous-cas 1b** et le **Cas 2** rendent compte du sous-typage pur au niveau des contrats au sein de $\mathcal{I}$ (imposé par l'**Axiome 2**).
+
+6. **Exemple (Héritage multiple de familles sans héritage de composants concrets).** Considérons un domaine équin où le graphe des familles $\mathcal{F}$ définit `Horse` (miroir de `HorseImpl`), `Donkey` (miroir de `DonkeyImpl`) et `Mule` (miroir de `MuleImpl`). Dans $\mathcal{F}$, `Mule` combine les deux contrats par héritage multiple :
+
+$$
+\text{HeriteStar}(\text{Mule}, \text{Horse}) \quad \text{et} \quad \text{HeriteStar}(\text{Mule}, \text{Donkey})
+$$
+
+Dans l'arbre des composants concrets $\mathcal{C}$, en revanche, l'héritage simple est préservé : `MuleImpl` hérite uniquement de `AnimalImpl` et *non* de `DonkeyImpl` (c'est-à-dire que $\text{HeriteStarComposant}(\text{MuleImpl}, \text{DonkeyImpl})$ est faux).
+
+Supposons qu'une opération attende un paramètre de type statique $f = \text{Donkey}$ et reçoive une instance $o$ de $c = \text{MuleImpl}$ (dont le miroir est $f' = \text{Mule}$). Bien que $f = \text{Donkey}$ possède un composant miroir concret $c_2 = \text{DonkeyImpl}$ (Cas 1 du Lemme 3), la démonstration évite tout raccourci invalide via $\text{HeriteStarComposant}(c, c_2)$ : elle traverse l'unique miroir $f' = \text{Mule}$ de $c = \text{MuleImpl}$ via l'Axiome 2 et conclut directement $\text{HeriteStar}(\text{Mule}, \text{Donkey})$.
+
+---
+
+**Lemme 4 (Confinement hiérarchique des traits).**
+
+Pour tout objet $o$ manipulé sous un type statique de trait $t$, le trait $t$ est nécessairement hérité par au moins une famille $f$ ($\text{HeriteStar}(f, t)$) appartenant au cône d'héritage ascendant ($\text{HeriteStar}(f', f)$) de l'unique famille miroir $f'$ associée au composant concret $c$ de $o$.
 
 $$\begin{aligned} \forall o \in \mathcal{O}, \forall t \in \mathcal{I} \; \Big( \text{TypeStatique}(o, t) \land \text{Trait}(t) \implies \exists! c \in \mathcal{C}, \exists! f' \in \mathcal{I}, \exists f \in \mathcal{I} \; \Big( & \text{InstanceDe}(o, c) \land \text{Famille}(f') \land \text{MiroirDe}(f', c) \land \\ & \text{Famille}(f) \land \text{HeriteStar}(f', f) \land \text{HeriteStar}(f, t) \Big) \Big) \end{aligned}$$
 
-*Démonstration déductive :*
+**Démonstration.** Nous montrons d'abord que $t$ doit être hérité par l'intermédiaire d'au moins une famille $f$ typant $o$ (via l'**Axiome 2** et l'**Axiome 5**), ce qui ramène le problème à un type statique de famille direct afin que le **Lemme 3** s'applique immédiatement :
 
-$$\begin{aligned} \begin{array}{rll} 
-1. & \text{TypeStatique}(o, t) \land \text{Trait}(t) & \text{[Hypothèse]} \\ 
-2. & \exists! c \in \mathcal{C} \quad \text{InstanceDe}(o, c) & \text{[Instance POO dynamique unique]} \\ 
-3. & \exists! f' \in \mathcal{I} \quad \text{Famille}(f') \land \text{MiroirDe}(f', c) & \text{[Axiomes 2 \& 3 — Unicité de la famille miroir]} \\ 
-4. & \forall t' \in \mathcal{I} \quad (\text{Trait}(t') \implies \neg \text{ImplementeDirect}(c, t')) & \text{[Axiome 2 — Interdiction des traits directs]} \\ 
-5. & \exists f \in \mathcal{I} \quad \text{Famille}(f) \land \text{HeriteStar}(f', f) \land \text{HeriteStar}(f, t) & \text{[Résolution POO \& Lemme 1 } \text{]} \\ 
-\hline 
-\therefore & \exists! c \in \mathcal{C}, \exists! f' \in \mathcal{I}, \exists f \in \mathcal{I} \; \Big( \text{InstanceDe}(o, c) \land \text{Famille}(f') \land \text{MiroirDe}(f', c) \land \\ &\text{Famille}(f) \land \text{HeriteStar}(f', f) \land \text{HeriteStar}(f, t) \Big) & \blacksquare 
-\end{array} \end{aligned}$$
+1. **Hypothèses :** Supposons que $\text{TypeStatique}(o, t)$ et $\text{Trait}(t)$ soient vérifiés pour un objet à l'exécution $o \in \mathcal{O}$ et un trait $t \in \mathcal{I}$.
+2. **Existence d'une famille $f$ typant $o$ et héritant de $t$ (via l'Axiome 2 et l'Axiome 5) :** Par l'**Axiome 2**, aucun composant concret de $\mathcal{C}$ ne peut hériter directement d'un trait ; l'entrée dans le graphe des contrats $\mathcal{I}$ s'effectue exclusivement par les familles. De plus, par l'**Axiome 5**, les traits ne peuvent hériter que d'autres traits, ce qui exclut toute imbrication de familles au-dessus des traits. Par conséquent, par définition du typage statique, $o$ ne peut posséder le type statique de trait $t$ que par l'intermédiaire d'au moins une famille $f \in \mathcal{I}$ ($\text{Famille}(f)$) qui type $o$ et hérite transitivement de $t$ :
+
+$$
+\text{Famille}(f) \land \text{TypeStatique}(o, f) \land \text{HeriteStar}(f, t)
+$$
+
+3. **Réduction à un type statique de famille direct (via le Lemme 3) :** Tout se ramène ainsi au cas où $o$ est directement manipulé sous le type statique de famille $f$ ($\text{TypeStatique}(o, f) \land \text{Famille}(f)$). L'application directe du **Lemme 3** à $o$ et $f$ fournit immédiatement l'unique composant concret $c \in \mathcal{C}$ et son unique famille miroir $f' \in \mathcal{I}$ tels que :
+
+$$
+\text{InstanceDe}(o, c) \land \text{Famille}(f') \land \text{MiroirDe}(f', c) \land \text{HeriteStar}(f', f)
+$$
+
+4. **Conclusion :** La combinaison du couple unique $(c, f')$ issu du **Lemme 3** avec la famille $f$ de l'étape 2 établit inconditionnellement les six conjonctions. $\blacksquare$
+
+*Remarque.* Contrairement à $c$ et $f'$, la famille témoin $f$ n'est pas nécessairement unique ($\exists f \in \mathcal{I}$) : alors que chaque composant concret possède une unique famille miroir, un même trait $t$ peut être hérité par plusieurs familles — de sorte que plusieurs familles $f$ dans le cône d'héritage ascendant de $f'$ peuvent satisfaire $\text{TypeStatique}(o, f)$ et $\text{HeriteStar}(f, t)$. Toutefois, d'après le **Lemme 3**, chacune de ces familles témoins $f$ se projette sur exactement le même couple unique $(c, f')$, garantissant une résolution concrète sans ambiguïté.
 
 ---
 
@@ -596,18 +653,18 @@ La fermeture réflexive-transitive de l'héritage entre composants préserve par
 $$\forall c_1, c_2 \in \mathcal{C}, \quad \text{HeriteStarComposant}(c_1, c_2) \implies \text{MemeDomaine}(c_1, c_2)$$
 
 *Démonstration (par induction structurelle sur la chaîne d'héritage direct) :*
-Le cas de base ($c_1 = c_2$) est réflexif. Pour tout pas d'héritage direct $\text{HeriteDirectComposant}(a, b)$, l'Axiome 5 garantit $\text{MemeDomaine}(a, b)$. Par transitivité de la relation d'équivalence de domaine le long de la chaîne $\text{HeriteStarComposant}$, la propriété se propage à l'ensemble du cône d'héritage. $\blacksquare$
+Le cas de base ($c_1 = c_2$) est vérifié par réflexivité de $\text{MemeDomaine}$. Pour tout pas d'héritage direct $\text{HeriteDirectComposant}(a, b)$ au sein de $\mathcal{C}$, l'**Axiome 5 (Section IV)** garantit $\text{MemeDomaine}(a, b)$. Par transitivité de la relation d'équivalence de domaine le long de la chaîne $\text{HeriteStarComposant}$, la propriété se propage à l'ensemble du cône d'héritage. $\blacksquare$
 
 ---
 
-#### Lemme 6 — Propagation du domaine par héritage de familles et structuration du graphe
+#### Lemme 6 — Propagation du domaine par héritage de familles et structuration en graphe
 
-De même, l'héritage étendu entre interfaces de familles garantit la conservation stricte du domaine de proche en proche. Il s'ensuit que l'ensemble des familles associées à un même domaine conceptuel forme un graphe orienté (DAG) hiérarchique et strictement étanche.
+De même, l'héritage étendu entre interfaces familles garantit une préservation stricte, pas à pas, du domaine. Il en découle que l'ensemble des familles associées à un même domaine conceptuel forme un graphe orienté (DAG) hiérarchique et strictement confiné.
 
 $$\begin{aligned} \forall f_1, f_2 \in \mathcal{I}, \quad \big( \text{Famille}(f_1) \land \text{Famille}(f_2) \land \text{HeriteStar}(f_1, f_2) \big) \implies \text{MemeDomaineFamille}(f_1, f_2) \end{aligned}$$
 
 *Démonstration :*
-Conséquence directe de l'Axiome 6 ($\text{HeriteDirect} \implies \text{MemeDomaineFamille}$) liftée par la fermeture transitive $\text{HeriteStar}$. $\blacksquare$
+Comme l'**Axiome 5** interdit aux traits d'hériter de familles, tout nœud intermédiaire le long d'une chaîne d'héritage de $f_1$ vers $f_2$ est nécessairement une famille. Le résultat découle alors directement de l'**Axiome 6** ($\text{HeriteDirect} \implies \text{MemeDomaineFamille}$) étendu à la fermeture réflexive-transitive $\text{HeriteStar}$ par réflexivité (pour $f_1 = f_2$) et transitivité de $\text{MemeDomaineFamille}$. $\blacksquare$
 
 ---
 
@@ -615,38 +672,80 @@ Conséquence directe de l'Axiome 6 ($\text{HeriteDirect} \implies \text{MemeDoma
 
 Alors que les Lemmes 3 et 4 établissent une accessibilité purement topologique dans le graphe d'héritage (localisant la famille miroir $f'$ au-dessus d'une famille statique $f$ ou d'un trait $t$), le Théorème 1 et le Corollaire 1.1 élèvent ces résultats structurels aux niveaux sémantique et territorial — démontrant que l'accès polymorphe préserve à la fois l'équivalence sémantique (`EquivSem`) avec le composant concret et l'invariance du domaine conceptuel (`MemeDomaineFamille`).
 
-#### Théorème 1 — Neutralité sur les composants du polymorphisme des familles
+#### Théorème 1 — Neutralité sur les composants du polymorphisme de famille
 
-Pour tout objet $o$ qualifié statiquement par une famille $f$, il existe une unique classe concrète $c$ dont $o$ est l'instance directe, et une unique famille miroir $f'$ ancrée à $c$, telle que $f'$ hérite de $f$, appartient au même domaine conceptuel que $f$, et garantit l'équivalence sémantique avec le composant concret $c$.
+Pour tout objet $o$ typé statiquement par une famille $f$, il existe un unique composant concret $c$ dont $o$ est l'instance directe, et une unique famille miroir $f'$ ancrée à $c$, tels que $f'$ hérite de $f$, appartient au même domaine conceptuel que $f$ et garantit l'équivalence sémantique avec le composant concret $c$.
 
-$$\begin{aligned} \forall o \in \mathcal{O}, \, f \in \mathcal{F}, \quad & \Big( \text{TypeStatique}(o, f) \land \text{Famille}(f) \Big) \implies \\  & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{F} \; \Big( \text{InstanceDe}(o, c) \land \text{MiroirDe}(f', c) \land \text{EquivSem}(c, f') \land \\ & \quad \text{HeriteStar}(f', f) \land \text{MemeDomaineFamille}(f', f) \Big) \end{aligned}$$
+$$\begin{aligned}
+\forall o \in \mathcal{O}, \, f \in \mathcal{I}, \quad & \Big( \text{TypeStatique}(o, f) \land \text{Famille}(f) \Big) \implies \\
+ & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{I} \; \Big( \text{InstanceDe}(o, c) \land \text{Famille}(f') \land \text{MiroirDe}(f', c) \land \\
+ & \quad \text{EquivSem}(c, f') \land \text{HeriteStar}(f', f) \land \text{MemeDomaineFamille}(f', f) \Big)
+\end{aligned}$$
 
-*Démonstration déductive :*
+*Preuve déductive :*
 
-$$\begin{aligned} \begin{array}{rll} 1. & \text{TypeStatique}(o, f) \land \text{Famille}(f) & \text{[Hypothèse ]} \\  2. & \exists! c \in \mathcal{C} \quad \text{InstanceDe}(o, c) & \text{[Axiome d'instanciation concrète dans } \mathcal{C} \text{]} \\  3. & \exists! f' \in \mathcal{F} \quad \text{MiroirDe}(f', c) & \text{[Axiomes 2 et 3 — Ancrage miroir strict 1:1]} \\  4. & \text{EquivSem}(c, f') & \text{[Définition de MiroirDe sur } f' \text{]} \\  5. & \text{HeriteStar}(f', f) & \text{[Lemme 3 — Compatibilité de typage dans } \mathcal{F} \text{]} \\  6. & \text{MemeDomaineFamille}(f', f) & \text{[Lemme 6 ]} \\  \hline \therefore & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{F} \; \Big( \text{InstanceDe}(o, c) \land \text{MiroirDe}(f', c) \land & \\  & \quad \text{EquivSem}(c, f') \land \text{HeriteStar}(f', f) \land \text{MemeDomaineFamille}(f', f) \Big) & \blacksquare \end{array} \end{aligned}$$
+$$\begin{aligned}
+\begin{array}{rll}
+1. & \text{TypeStatique}(o, f) \land \text{Famille}(f) & \text{[Hypothèse : qualification par une interface famille]} \\
+2. & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{I} \quad \text{InstanceDe}(o, c) \land \text{Famille}(f') \land & \\
+ & \quad \text{MiroirDe}(f', c) \land \text{HeriteStar}(f', f) & \text{[Application directe du Lemme 3]} \\
+3. & \text{EquivSem}(c, f') & \text{[Définition de MiroirDe sur } f' \text{]} \\
+4. & \text{MemeDomaineFamille}(f', f) & \text{[Lemme 6 sur } \text{HeriteStar}(f', f) \text{]} \\
+\hline
+\therefore & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{I} \; \Big( \text{InstanceDe}(o, c) \land \text{Famille}(f') \land \text{MiroirDe}(f', c) \land & \\
+ & \quad \text{EquivSem}(c, f') \land \text{HeriteStar}(f', f) \land \text{MemeDomaineFamille}(f', f) \Big) & \blacksquare
+\end{array}
+\end{aligned}$$
 
 ---
 
 
-#### Corollaire 1.1 — Neutralité sur les composants du polymorphisme des traits
+#### Corollaire 1.1 — Neutralité sur les composants du polymorphisme de trait
 
-Pour tout objet $o$ qualifié statiquement par un trait $t$, il existe une unique classe concrète $c$ dont $o$ est l'instance directe, une unique famille miroir $f'$ ancrée à $c$, et une famille pivot $f$ dérivant de $t$, telles que $f'$ garantit l'équivalence sémantique avec $c$, dérive de $f$ et appartient au même domaine conceptuel que $f$.
+Pour tout objet $o$ typé statiquement par un trait $t$, il existe un unique composant concret $c$ dont $o$ est l'instance directe, une unique famille miroir $f'$ ancrée à $c$, et une famille pivot $f$ héritant de $t$, tels que $f'$ garantit l'équivalence sémantique avec $c$, hérite de $f$, appartient au même domaine conceptuel que $f$, et que $f$ possède un rôle cible compatible avec $t$.
 
-$$\begin{aligned} \forall o \in \mathcal{O}, \, t \in \mathcal{I}, \quad & \Big( \text{TypeStatique}(o, t) \land \text{Trait}(t) \Big) \implies \\  & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{F}, \, \exists f \in \mathcal{F} \; \Big( \text{InstanceDe}(o, c) \land \text{Famille}(f') \land \text{MiroirDe}(f', c) \land \\  & \quad \text{EquivSem}(c, f') \land \text{Famille}(f) \land \text{HeriteStar}(f', f) \land \\  & \quad \text{MemeDomaineFamille}(f', f) \land \text{HeriteStar}(f, t) \Big) \end{aligned}$$
+$$\begin{aligned}
+\forall o \in \mathcal{O}, \, t \in \mathcal{I}, \quad & \Big( \text{TypeStatique}(o, t) \land \text{Trait}(t) \Big) \implies \\
+ & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{I}, \, \exists f \in \mathcal{I} \; \Big( \text{InstanceDe}(o, c) \land \text{Famille}(f') \land \text{MiroirDe}(f', c) \land \\
+ & \quad \text{EquivSem}(c, f') \land \text{Famille}(f) \land \text{HeriteStar}(f', f) \land \\
+ & \quad \text{MemeDomaineFamille}(f', f) \land \text{HeriteStar}(f, t) \land \\
+ & \quad \big( \text{TargetMetier}(f) \implies \text{TargetMetier}(t) \big) \land \\
+ & \quad \big( \text{TargetTech}(f) \implies \text{TargetTech}(t) \big) \land \\
+ & \quad \big( \text{TargetAgentSyst}(f) \implies \text{TargetAgentSyst}(t) \big) \Big)
+\end{aligned}$$
 
-*Démonstration déductive :*
+*Preuve déductive :*
 
-$$\begin{aligned} \begin{array}{rll} 1. & \text{TypeStatique}(o, t) \land \text{Trait}(t) & \text{[Hypothèse : qualification par une interface de trait]} \\  2. & \exists! c \in \mathcal{C}, \exists! f' \in \mathcal{F}, \exists f \in \mathcal{F} \quad \text{InstanceDe}(o, c) \land & \\  & \quad \text{Famille}(f') \land \text{MiroirDe}(f', c) \land \text{Famille}(f) \land & \\  & \quad \text{HeriteStar}(f', f) \land \text{HeriteStar}(f, t) & \text{[Application directe du Lemme 4]} \\  3. & \text{EquivSem}(c, f') & \text{[Définition de MiroirDe sur } f' \text{]} \\  4. & \text{MemeDomaineFamille}(f', f) & \text{[Lemme 6 sur } \text{HeriteStar}(f', f) \text{]} \\  \hline \therefore & \exists! c \in \mathcal{C}, \exists! f' \in \mathcal{F}, \exists f \in \mathcal{F} \; \Big( \text{InstanceDe}(o, c) \land & \\  & \quad \text{Famille}(f') \land \text{MiroirDe}(f', c) \land \text{EquivSem}(c, f') \land & \\  & \quad \text{Famille}(f) \land \text{HeriteStar}(f', f) \land \text{MemeDomaineFamille}(f', f) \land & \\  & \quad \text{HeriteStar}(f, t) \Big) & \blacksquare \end{array} \end{aligned}$$
+$$\begin{aligned}
+\begin{array}{rll}
+1. & \text{TypeStatique}(o, t) \land \text{Trait}(t) & \text{[Hypothèse : qualification par une interface trait]} \\
+2. & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{I}, \, \exists f \in \mathcal{I} \quad \text{InstanceDe}(o, c) \land & \\
+ & \quad \text{Famille}(f') \land \text{MiroirDe}(f', c) \land \text{Famille}(f) \land & \\
+ & \quad \text{HeriteStar}(f', f) \land \text{HeriteStar}(f, t) & \text{[Application directe du Lemme 4]} \\
+3. & \text{EquivSem}(c, f') & \text{[Définition de MiroirDe sur } f' \text{]} \\
+4. & \text{MemeDomaineFamille}(f', f) & \text{[Lemme 6 sur } \text{HeriteStar}(f', f) \text{]} \\
+5. & \big( \text{TargetMetier}(f) \implies \text{TargetMetier}(t) \big) \land & \\
+ & \quad \big( \text{TargetTech}(f) \implies \text{TargetTech}(t) \big) \land & \\
+ & \quad \big( \text{TargetAgentSyst}(f) \implies \text{TargetAgentSyst}(t) \big) & \text{[Lemme 1 sur } \text{HeriteStar}(f, t) \text{]} \\
+\hline
+\therefore & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{I}, \, \exists f \in \mathcal{I} \; \Big( \text{InstanceDe}(o, c) \land \text{Famille}(f') \land \text{MiroirDe}(f', c) \land & \\
+ & \quad \text{EquivSem}(c, f') \land \text{Famille}(f) \land \text{HeriteStar}(f', f) \land & \\
+ & \quad \text{MemeDomaineFamille}(f', f) \land \text{HeriteStar}(f, t) \land & \\
+ & \quad \big( \text{TargetMetier}(f) \implies \text{TargetMetier}(t) \big) \land & \\
+ & \quad \big( \text{TargetTech}(f) \implies \text{TargetTech}(t) \big) \land & \\
+ & \quad \big( \text{TargetAgentSyst}(f) \implies \text{TargetAgentSyst}(t) \big) \Big) & \blacksquare
+\end{array}
+\end{aligned}$$
 
 ---
 
+### Synthèse — Neutralité des interfaces sur les composants
 
-### Synthèse — La neutralité des interfaces sur les composants
-
-> Le théorème 1 et le corollaire 1.1 établissent la conclusion suivante : **le polymorphisme d'interfaces — qu'il s'exprime par des familles ou par des traits — ne constitue en aucun cas une trahison sémantique ou domaniale du code concret.** Le système formel des composants, atomes, parties s'en trouve ainsi préservé.
+> Le Théorème 1 et le Corollaire 1.1 établissent la conclusion suivante : **le polymorphisme d'interface — qu'il s'exprime à travers des familles ou des traits — ne constitue jamais une trahison sémantique, de domaine ou de rôle architectural du code concret.** Le système formel des composants, des atomes et des parties s'en trouve ainsi préservé.
 > 
-> 1. **La fidélité sémantique entre les interfaces et les composants est inviolable :** Le lien d'ancrage (`MiroirDe`) couplé à l'équivalence (`EquivSem`) garantit que le composant d'exécution concrétise rigoureusement le sens qualifié par le contrat.
-> 2. **L'invariance du domaine est préservée :** La propagation transitive de proche en proche (`HeriteStar` et `HeriteStarComposant`) assure qu'aucune fuite conceptuelle ni hybridation illégitime ne vient corrompre le territoire métier initial.
+> 1. **La fidélité sémantique entre interfaces et composants est inviolable :** Le lien d'ancrage (`MiroirDe`) couplé à l'équivalence (`EquivSem`) garantit que le composant d'exécution concrétise rigoureusement le sens qualifié par le contrat.
+> 2. **L'invariance de domaine est préservée :** La propagation transitive pas à pas (`HeriteStar` et `HeriteStarComposant`) assure qu'aucune fuite conceptuelle ni hybridation illégitime ne corrompt le territoire métier initial.
+> 3. **La préservation des rôles cibles architecturaux est garantie :** Dans le cadre du polymorphisme de trait (Corollaire 1.1), tout trait transverse $t$ est nécessairement médié par une famille pivot $f$ dont le rôle cible (`TargetMetier`, `TargetTech` ou `TargetAgentSyst`) est compatible avec $t$, empêchant toute trahison de rôle à travers les frontières architecturales.
 
 ---
 
@@ -659,7 +758,7 @@ $$\begin{aligned} \forall f \in \mathcal{F}, \quad \text{Famille}(f) \implies & 
 
 *Démonstration déductive :*
 
-$$\begin{aligned} \begin{array}{rll} 1. & \text{Famille}(f) & \text{[Hypothèse]} \\  2. & \forall c \in \mathcal{C}, \quad \exists! f'_c \in \mathcal{F} \quad \text{MiroirDe}(f'_c, c) & \text{[Axiomes 2 et 3 — Injectivité à gauche du miroir]} \\  3. & \text{Soit } C_f = \{ c \in \mathcal{C} \mid \text{MiroirDe}(f, c) \} & \text{[Ensemble des composants miroirs de } f \text{]} \\  4. & \text{Cas } C_f = \emptyset \implies \neg \exists c \in \mathcal{C} \; \text{MiroirDe}(f, c) & \text{[Spécification pure : 0 composant]} \\  5. & \text{Cas } C_f \neq \emptyset \implies \exists c \in \mathcal{C} \; \text{MiroirDe}(f, c) & \text{[Concrétisation : 1 à } N \text{ composants]} \\  \hline \therefore & \text{Une famille correspond à 0 ou plusieurs composants miroirs} & \blacksquare \end{array} \end{aligned}$$
+$$\begin{aligned} \begin{array}{rll} 1. & \text{Famille}(f) & \text{[Hypothèse]} \\  2. & \forall c \in \mathcal{C}, \quad \exists! f'_c \in \mathcal{F} \quad \text{MiroirDe}(f'_c, c) & \text{[Axiomes 2 et 3 — Totalité à gauche du miroir]} \\  3. & \text{Soit } C_f = \{ c \in \mathcal{C} \mid \text{MiroirDe}(f, c) \} & \text{[Ensemble des composants miroirs de } f \text{]} \\  4. & \text{Cas } C_f = \emptyset \implies \neg \exists c \in \mathcal{C} \; \text{MiroirDe}(f, c) & \text{[Spécification pure : 0 composant]} \\  5. & \text{Cas } C_f \neq \emptyset \implies \exists c \in \mathcal{C} \; \text{MiroirDe}(f, c) & \text{[Concrétisation : 1 à } N \text{ composants]} \\  \hline \therefore & \text{Une famille correspond à 0 ou plusieurs composants miroirs} & \blacksquare \end{array} \end{aligned}$$
 
 ---
 
@@ -678,18 +777,38 @@ $$\begin{aligned} \begin{array}{rll} 1. & \text{Famille}(f) & \text{[Hypothèse]
 
 #### Théorème 4 — Factorisation et requalification du polymorphisme POO
 
-Pour toute classe POO $cl$ homogène implémentant directement un ensemble d'interfaces POO $\{int_1, \dots, int_k\}$, il existe une fonction de requalification domaniale $\psi : \mathcal{I}_{\text{poo}} \to (\mathcal{F} \cup \mathcal{T})$, un unique composant formel $c \in \mathcal{C}$ et une unique famille miroir pivot $f_{\text{pivot}} \in \mathcal{F}$ tels que :
-
+Pour toute classe POO homogène $cl$ (annotée par `@ClAgent`, `@ClWorker` ou `@ClSystem`) implémentant directement un ensemble d'interfaces POO $\{int_1, \dots, int_k\}$, il existe une fonction de requalification de domaine $\psi : \mathcal{I}_{\text{poo}} \to \mathcal{I}$ (où $\mathcal{I} = \mathcal{F} \cup \mathcal{T}$), un unique composant formel $c \in \mathcal{C}$ et une unique famille miroir pivot $f_{\text{pivot}} \in \mathcal{I}$ tels que :
 1. $cl$ concrétise le composant $c \in \mathcal{C}$ ($\text{Realise}(cl, c)$).
 2. L'unique famille miroir directe du composant $c$ est $f_{\text{pivot}}$ ($\text{MiroirDe}(f_{\text{pivot}}, c)$).
-3. Chaque interface POO $int_j$ est requalifiée par $\psi$ soit en une **Famille** ($\psi(int_j) \in \mathcal{F}$), soit en un **Trait** ($\psi(int_j) \in \mathcal{T}$).
-4. $f_{\text{pivot}}$ réunit et hérite dans le Monde Abstrait $\mathcal{I}$ de l'ensemble des abstractions requalifiées $\psi(int_j)$.
-5. Pour toute interface requalifiée en famille ($\psi(int_j) \in \mathcal{F}$), l'invariance du domaine métier est strictement conservée ($\text{MemeDomaineFamille}(f_{\text{pivot}}, \psi(int_j))$).
+3. Chaque interface POO $int_j$ est requalifiée par $\psi$ soit en **Famille** ($\text{Famille}(\psi(int_j))$), soit en **Trait** ($\text{Trait}(\psi(int_j))$).
+4. $f_{\text{pivot}}$ rassemble et hérite dans le Monde Abstrait $\mathcal{I}$ de l'ensemble des abstractions requalifiées $\psi(int_j)$.
+5. Pour toute interface requalifiée en famille ($\text{Famille}(\psi(int_j))$), l'invariance du domaine métier est strictement préservée ($\text{MemeDomaineFamille}(f_{\text{pivot}}, \psi(int_j))$).
 
-$$\begin{aligned} \forall cl \in \mathcal{C}_{\text{poo}}, \, \forall \{int_1, \dots, int_k\} \subseteq \mathcal{I}_{\text{poo}}, \quad & \Big( \big(\bigwedge_{j=1}^k \text{ImplementePOO}(cl, int_j)\big) \Big) \implies \\  & \exists! c \in \mathcal{C}, \, \exists! f_{\text{pivot}} \in \mathcal{F} \; \Big( \text{Realise}(cl, c) \;\land\; \text{MiroirDe}(f_{\text{pivot}}, c) \;\land\; \\ & \big(\bigwedge_{j=1}^k \text{HeriteStar}(f_{\text{pivot}}, \psi(int_j))\big) \Big) \end{aligned}$$
+$$\begin{aligned}
+\forall cl \in \mathcal{C}_{\text{poo}}, \, \forall \{int_1, \dots, int_k\} \subseteq \mathcal{I}_{\text{poo}}, \quad & \Big( \big(\text{Annote}(cl, \text{@ClAgent}) \lor \text{Annote}(cl, \text{@ClWorker}) \lor \text{Annote}(cl, \text{@ClSystem})\big) \;\land \\
+ & \quad \big(\bigwedge_{j=1}^k \text{ImplementePoo}(cl, int_j)\big) \Big) \implies \\
+ & \exists \psi : \mathcal{I}_{\text{poo}} \to \mathcal{I}, \, \exists! c \in \mathcal{C}, \, \exists! f_{\text{pivot}} \in \mathcal{I} \; \Big( \text{Realise}(cl, c) \;\land\; \text{Famille}(f_{\text{pivot}}) \;\land \\
+ & \quad \text{MiroirDe}(f_{\text{pivot}}, c) \;\land\; \big(\bigwedge_{j=1}^k \text{HeriteStar}(f_{\text{pivot}}, \psi(int_j))\big) \;\land \\
+ & \quad \big(\bigwedge_{j=1}^k \big(\text{Famille}(\psi(int_j)) \implies \text{MemeDomaineFamille}(f_{\text{pivot}}, \psi(int_j))\big)\big) \Big)
+\end{aligned}$$
+
+*Preuve déductive :*
+
+$$\begin{aligned}
+\begin{array}{rll}
+1. & \big(\text{Annote}(cl, \text{@ClAgent}) \lor \text{Annote}(cl, \text{@ClWorker}) \lor \\ &\text{Annote}(cl, \text{@ClSystem})\big) \land \bigwedge_{j=1}^k \text{ImplementePoo}(cl, int_j) & \text{[Hypothèse : classe POO homogène]} \\
+2. & \exists! c \in \mathcal{C} \quad \text{Realise}(cl, c) & \text{[Axiomes converses de composants (Section IV)]} \\
+3. & \exists! f_{\text{pivot}} \in \mathcal{I} \quad \text{Famille}(f_{\text{pivot}}) \land \text{MiroirDe}(f_{\text{pivot}}, c) & \text{[Axiomes 2 et 3 (Section V) — Famille miroir unique]} \\
+4. & \exists \psi : \mathcal{I}_{\text{poo}} \to \mathcal{I}, \, \forall j \in \{1, \dots, k\}, \quad \text{Realise}(int_j, \psi(int_j)) \land \\ &\big(\text{Famille}(\psi(int_j)) \lor \text{Trait}(\psi(int_j))\big) & \text{[Axiomes converses de Famille/Trait (Section V)]} \\
+5. & \forall j \in \{1, \dots, k\}, \quad \text{HeriteStar}(f_{\text{pivot}}, \psi(int_j)) & \text{[Axiomes 2 et 3 (Section V) : aucun trait direct sur } c \text{ ;} \\
+   & & \text{tous les contrats réalisés se factorisent via } f_{\text{pivot}} \text{]} \\
+6. & \forall j \in \{1, \dots, k\}, \quad \text{Famille}(\psi(int_j)) \implies \\ &\text{MemeDomaineFamille}(f_{\text{pivot}}, \psi(int_j)) & \text{[Lemme 6 sur } \text{HeriteStar}(f_{\text{pivot}}, \psi(int_j)) \text{]} \\
+\hline
+\therefore & \exists \psi : \mathcal{I}_{\text{poo}} \to \mathcal{I}, \, \exists! c \in \mathcal{C}, \, \exists! f_{\text{pivot}} \in \mathcal{I} \; \Big( \text{Realise}(cl, c) \land \text{Famille}(f_{\text{pivot}}) \land \\ &\text{MiroirDe}(f_{\text{pivot}}, c) \land \quad \big(\bigwedge_{j=1}^k \text{HeriteStar}(f_{\text{pivot}}, \psi(int_j))\big) \land \\ &\big(\bigwedge_{j=1}^k \big(\text{Famille}(\psi(int_j)) \implies \text{MemeDomaineFamille}(f_{\text{pivot}}, \psi(int_j))\big)\big) \Big) & \blacksquare
+\end{array}
+\end{aligned}$$
 
 ---
-
 ## VI. État de l'art et positionnement
 
 Le modèle Clprolf se situe à la convergence de trois courants de recherche et d'ingénierie logicielle : la vérification architecturale statique, les langages et systèmes de types orientés composants ou traits, et la structuration topologique des architectures centrées sur le domaine et l'automatisation.

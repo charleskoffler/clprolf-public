@@ -1,6 +1,7 @@
+<!-- VERSION 3.9-->
 # Axiomatic Formalization of an Object-Oriented Software Topology and Static Domain Verification: The Clprolf Model
 
-**Version:** v1.3 (November 2026)
+**Version:** v1.4 (November 2026)
 
 **Primary Domain:** Software Design
 
@@ -297,12 +298,13 @@ Concrete components **never** directly implement technical interfaces (no parasi
 * $\text{ReliesOn}(h, se)$: Task $h$ relies on execution medium $se$.
 * $\text{DelegatesTo}(t, s)$: Component $t$ delegates its low-level work to system agent $s$.
 * $\text{DirectInheritComponent}(c_1, c_2)$: $c_1$ directly inherits from $c_2$.
-* $\text{InheritStarComponent}(c_1, c_2)$: Reflexive-transitive closure of inheritance between components ($\ge 0$ levels). Thus `SameDomain(c_1, c_2)`, which holds at every level, can be preserved.
+* $\text{InheritsStarComp}(c_1, c_2)$: Reflexive-transitive closure of inheritance between components ($\ge 0$ levels). Thus `SameDomain(c_1, c_2)`, which holds at every level, can be preserved.
 * $\text{SameDomain}(c_1, c_2)$: $c_1$ and $c_2$ belong to the same conceptual domain. A Turing-undecidable predicate, which can be replaced by testing that the components share the same polarity.
 * $\text{Annotates}(elem, \alpha)$: OOP element ($elem \in \mathcal{C}_{\text{oop}} \cup \mathcal{I}_{\text{oop}}$) carries annotation $\alpha$.
 * $\text{Realizes}(elem_{\text{oop}}, comp_{\text{formal}})$: OOP code concretizes the formal component or interface.
 * $\text{InjectsDep}(cl_1, cl_2)$: Class $cl_1$ injects a dependency $cl_2$.
-
+* $\text{ImplementsOOP}(cl, int)$: OOP class $cl \in \mathcal{C}_{\text{oop}}$ directly implements OOP interface $int \in \mathcal{I}_{\text{oop}}$.
+  
 ---
 
 #### c. Atomic Predicates for Interfaces
@@ -486,6 +488,10 @@ $$\forall t, i \in \mathcal{I} \; \Big( \text{Trait}(t) \land \text{DirectInheri
 
 $$\forall f_1, f_2 \in \mathcal{I} \; \Big( \text{DirectInherit}(f_1, f_2) \land \text{Family}(f_1) \land \text{Family}(f_2) \implies \text{SameDomainFamily}(f_1, f_2) \Big)$$
 
+### Axiom 6b - Polarity Preservation During Family-to-Family Inheritance
+
+$$\begin{aligned} \forall f_1, f_2 \in \mathcal{I} \; &\Big( \text{DirectInherit}(f_1, f_2) \land \text{Family}(f_1) \land \text{Family}(f_2) \implies \\ &\big( (\text{TargetBusiness}(f_1) \iff \text{TargetBusiness}(f_2)) \land (\text{TargetTech}(f_1) \iff \text{TargetTech}(f_2)) \land \\ & (\text{TargetSystemAgent}(f_1) \iff \text{TargetSystemAgent}(f_2)) \big) \Big) \end{aligned}$$
+
 ### Axiom 7 - Transmission of Direct Inheritance to the Mirror Family
 
 $$\begin{aligned} \forall c, p \in \mathcal{C}, &\forall f_c, f_p \in \mathcal{I} \; \Big( \big( \text{DirectInheritComponent}(c, p) \land \text{Family}(f_c) \land \text{Family}(f_p) \land \text{MirrorOf}(f_c, c) \land \\&\text{MirrorOf}(f_p, p) \big) \implies \text{DirectInherit}(f_c, f_p) \Big) \end{aligned}$$
@@ -518,9 +524,17 @@ For any family $f$ and any trait $t$, if $f$ inherits from $t$ (directly or tran
 
 $$\begin{aligned} \forall f, t \in \mathcal{I} \; &\Big( \text{Family}(f) \land \text{Trait}(t) \land \text{InheritsStar}(f, t) \implies \big( \text{TargetBusiness}(f) \implies \text{TargetBusiness}(t) \big) \land \\  &\big( \text{TargetTech}(f) \implies \text{TargetTech}(t) \big) \land \big( \text{TargetSystemAgent}(f) \implies \text{TargetSystemAgent}(t) \big) \Big) \end{aligned}$$
 
-*Deductive proof (Structural induction, writing $\text{Target}(x)$ generically for each of $\text{TargetBusiness}(x)$, $\text{TargetTech}(x)$, and $\text{TargetSystemAgent}(x)$):*
+*Deductive proof (Structural induction on the path length $k \ge 1$, since $f \neq t$ by disjointness of families and traits; writing $\text{Target}(x)$ generically for each of $\text{TargetBusiness}(x)$, $\text{TargetTech}(x)$, and $\text{TargetSystemAgent}(x)$):*
 
-$$\begin{array}{rll} 1. & \text{Family}(f) \land \text{Trait}(t) \land \text{InheritsStar}(f, t) & \text{[Hypothesis]} \\ 2. & \text{Base case } (k=1) : \text{DirectInherit}(f, t) \implies \text{Target}(f) \implies \text{Target}(t) & \text{[Direct application of Axiom 4]} \\ 3. & \text{Inductive step } (k+1) : \exists i \in \mathcal{I} \; (\text{InheritsStar}(f, i) \land \text{DirectInherit}(i, t)) & \text{[Decomposition of interface chain]} \\ 4. & \text{Trait}(i) \land \text{Trait}(t) & \text{[Axiom 5 — Propagation of trait status]} \\ 5. & \text{InheritsStar}(f, i) \implies \text{Target}(f) \implies \text{Target}(i) & \text{[Induction hypothesis]} \\ 6. & \text{DirectInherit}(i, t) \implies \text{Target}(i) \implies \text{Target}(t) & \text{[Axiom 4 applied to } i \to t \text{]} \\ 7. & \text{Target}(f) \implies \text{Target}(t) & \text{[Transitivity of implication]} \\ \hline \therefore & \text{InheritsStar}(f, t) \implies \big( \text{TargetBusiness}(f) \implies \text{TargetBusiness}(t) \big) \land \dots & \blacksquare \end{array}$$
+$$\begin{array}{rll} 1. & \text{Family}(f) \land \text{Trait}(t) \land \text{InheritsStar}(f, t) & \text{[Hypothesis]} \\ 2. & \text{Base case } (k=1) : \text{DirectInherit}(f, t) \implies \\ &\big(\text{Target}(f) \implies \text{Target}(t)\big) & \text{[Direct application of Axiom 4]} \\ 3. & \text{Inductive step } (k+1) : \exists i \in \mathcal{I} \; \big(\text{InheritsStar}(f, i) \land \\ &\text{DirectInherit}(i, t)\big) & \text{[Decomposition of interface chain]} \\ 4. & \text{Trait}(i) \lor \text{Family}(i) & \text{[Partition of } \mathcal{I} \text{ into traits and families]} \\ 5. & \text{Target}(f) \implies \text{Target}(i) & \text{[Induction hypothesis if Trait(i); Axioms 5 and 6b if Family(i)]} \\ 6. & \text{DirectInherit}(i, t) \implies \big(\text{Target}(i) \implies \text{Target}(t)\big) & \text{[Axiom 4 applied to } i \to t \text{]} \\ 7. & \text{Target}(f) \implies \text{Target}(t) & \text{[Transitivity of implication]} \\ \hline \therefore & \text{InheritsStar}(f, t) \implies \\ &\big( \text{TargetBusiness}(f) \implies \text{TargetBusiness}(t) \big) \land \dots & \blacksquare \end{array}$$
+
+**Remark (Two-Phase Stratification of Family-to-Trait Paths).** Because **Axiom 5** forbids traits from inheriting from families, an inheritance path from a family $f$ to a trait $t$ can never interleave families and traits (patterns such as $f \to t' \to f'$ are impossible). Every path in $\text{InheritsStar}(f, t)$ is therefore strictly stratified into two contiguous phases:
+
+$$
+\underbrace{f = f_1 \longrightarrow \dots \longrightarrow f_r}_{\text{Pure family prefix } (\mathcal{F})} \longrightarrow \underbrace{t_1 \longrightarrow \dots \longrightarrow t_m = t}_{\text{Pure trait suffix } (\mathcal{T})} \qquad (r \ge 1, \; m \ge 1)
+$$
+
+This explains Step 5 of the induction: whenever the immediate predecessor $i$ of $t$ is still a family ($r \ge 2$), **Axiom 5** guarantees that every node on the sub-chain $f \to \dots \to i$ is also a family, allowing **Axiom 6b** to preserve target polarity step-by-step across the entire family prefix before **Axiom 4** governs the transition into traits.
 
 ---
 
@@ -528,43 +542,85 @@ $$\begin{array}{rll} 1. & \text{Family}(f) \land \text{Trait}(t) \land \text{Inh
 
 For any components in a transitive inheritance relation, their mirror family interfaces exist uniquely, and these preserve the exact same transitive inheritance relation. The graph of components in the same conceptual domain lies within the graph of mirror families in the same domain.
 
-$$\begin{aligned} \forall c_1, c_2 \in \mathcal{C} \; &\Big( \text{InheritStarComponent}(c_1, c_2) \implies \exists! f_1, \exists! f_2 \in \mathcal{I} \; \big( \text{Family}(f_1) \land \text{Family}(f_2) \land \\ &\text{MirrorOf}(f_1, c_1) \land \text{MirrorOf}(f_2, c_2) \land \text{InheritsStar}(f_1, f_2) \big) \Big) \end{aligned}$$
+$$\begin{aligned} \forall c_1, c_2 \in \mathcal{C} \; &\Big( \text{InheritsStarComp}(c_1, c_2) \implies \exists! f_1, \exists! f_2 \in \mathcal{I} \; \big( \text{Family}(f_1) \land \text{Family}(f_2) \land \\ &\text{MirrorOf}(f_1, c_1) \land \text{MirrorOf}(f_2, c_2) \land \text{InheritsStar}(f_1, f_2) \big) \Big) \end{aligned}$$
 
 *Deductive proof:*
 
-$$\begin{aligned} \begin{array}{rll} 1. & \text{InheritStarComponent}(c_1, c_2) & \text{[Hypothesis: transitive inheritance relation in } \mathcal{C} \text{]} \\  2. & \text{MirrorOf}(f_1, c_1) \land \text{MirrorOf}(f_2, c_2) & \text{[Axioms 2 and 3 — Mirror anchoring (1:1)]} \\  3. & \text{Base case } (k=0) : c_1 = c_2 \implies f_1 = f_2 \implies \text{InheritsStar}(f_1, f_1) & \text{[Reflexivity of inheritance]} \\  4. & \text{Inductive step } (k+1) : \exists p \in \mathcal{C} \; (\text{InheritStarComponent}(c_1, p) \land \\&\text{DirectInheritComponent}(p, c_2)) & \text{[Decomposition of chain]} \\  5. & \exists! f_p \in \mathcal{I} \quad \text{Family}(f_p) \land \text{MirrorOf}(f_p, p) & \text{[Axioms 2 and 3 — Mirror anchoring]} \\  6. & \text{InheritsStar}(f_1, f_p) & \text{[Induction hypothesis]} \\  7. & \text{DirectInherit}(f_p, f_2) & \text{[Axiom 7 — Propagation of direct inheritance]} \\  8. & \text{InheritsStar}(f_1, f_2) & \text{[Transitivity of inheritance in } \mathcal{F} \text{]} \\  \hline \therefore & \text{InheritsStar}(f_1, f_2) & \blacksquare \end{array} \end{aligned} $$
+$$\begin{aligned} \begin{array}{rll} 1. & \text{InheritsStarComp}(c_1, c_2) & \text{[Hypothesis: transitive inheritance relation in } \mathcal{C} \text{]} \\  2. & \exists! f_1, \exists! f_2 \in \mathcal{I} \quad \text{Family}(f_1) \land \text{Family}(f_2) \land & \\ & \quad \text{MirrorOf}(f_1, c_1) \land \text{MirrorOf}(f_2, c_2) & \text{[Axioms 2 and 3 (Section V) — Unique mirror anchoring]} \\  3. & \text{Base case } (k=0) : c_1 = c_2 \implies f_1 = f_2 \implies \text{InheritsStar}(f_1, f_1) & \text{[Uniqueness of mirror and reflexivity of inheritance]} \\  4. & \text{Inductive step } (k+1) : \exists p \in \mathcal{C} \; \big(\text{InheritsStarComp}(c_1, p) \land & \\ & \quad \text{DirectInheritComponent}(p, c_2)\big) & \text{[Decomposition of inheritance chain in } \mathcal{C} \text{]} \\  5. & \exists! f_p \in \mathcal{I} \quad \text{Family}(f_p) \land \text{MirrorOf}(f_p, p) & \text{[Axioms 2 and 3 (Section V) — Unique mirror anchoring]} \\  6. & \text{InheritsStar}(f_1, f_p) & \text{[Induction hypothesis]} \\  7. & \text{DirectInherit}(f_p, f_2) & \text{[Axiom 7 (Section V) — Propagation of direct inheritance]} \\  8. & \text{InheritsStar}(f_1, f_2) & \text{[Transitivity of inheritance in } \mathcal{I} \text{]} \\  \hline \therefore & \exists! f_1, \exists! f_2 \in \mathcal{I} \; \big( \text{Family}(f_1) \land \text{Family}(f_2) \land & \\ & \quad \text{MirrorOf}(f_1, c_1) \land \text{MirrorOf}(f_2, c_2) \land \text{InheritsStar}(f_1, f_2) \big) & \blacksquare \end{array} \end{aligned}$$
 
 ---
 
-#### Lemma 3 — Closed Filiation of Access Families
+**Lemma 3 (Static Typing Projection through Mirrors).**
 
-For any object $o$ manipulated under a static family type $f$, family $f$ necessarily belongs to the upward inheritance cone ($\text{InheritsStar}$) of the unique mirror family $f'$ associated with the concrete class $c$ of $o$.
+For any object $o$ manipulated under a static family type $f$, family $f$ necessarily belongs to the upward inheritance cone ($\text{InheritsStar}$) of the unique mirror family $f'$ associated with the concrete component $c$ of $o$.
 
-$$\begin{aligned} \forall o \in \mathcal{O}, \forall f \in \mathcal{I} \; \Big( \text{StaticType}(o, f) \land \text{Family}(f) \implies \exists! c \in \mathcal{C}, \exists! f' \in \mathcal{I} \; \Big( & \text{InstanceOf}(o, c) \land \text{Family}(f') \land \\ & \text{MirrorOf}(f', c) \land \text{InheritsStar}(f', f) \Big) \end{aligned}$$
+$$\begin{aligned} \forall o \in \mathcal{O}, \forall f \in \mathcal{I} \; \Big( \text{StaticType}(o, f) \land \text{Family}(f) \implies \exists! c \in \mathcal{C}, \exists! f' \in \mathcal{I} \; \Big( & \text{InstanceOf}(o, c) \land \text{Family}(f') \land \\ & \text{MirrorOf}(f', c) \land \text{InheritsStar}(f', f) \Big) \Big) \end{aligned}$$
 
-*Deductive proof:*
+**Proof.** We proceed directly from the Clprolf axioms by first establishing the unique concrete component $c$ and mirror family $f'$, and then splitting on the structural nature of $f$ and its relationship to $c$:
 
-$$\begin{aligned} \begin{array}{rll} 1. & \text{StaticType}(o, f) \land \text{Family}(f) & \text{[Hypothesis]} \\  2. & \exists! c \in \mathcal{C} \quad \text{InstanceOf}(o, c) & \text{[Unique dynamic OOP instance]} \\  3. & \exists! f' \in \mathcal{I} \quad \text{Family}(f') \land \text{MirrorOf}(f', c) & \text{[Axioms 2 \& 3 — Uniqueness of mirror family]} \\  4. & \forall f'' \in \mathcal{I} \quad (\text{Family}(f'') \land \text{DirectImplement}(c, f'') \implies f'' = f') & \text{[Axiom 2 — Unique anchoring of component]} \\  5. & \text{InheritsStar}(f', f) & \text{[OOP resolution: } f \text{ is necessarily satisfied via } f' \text{]} \\  \hline \therefore & \exists! c \in \mathcal{C}, \exists! f' \in \mathcal{I} \; \Big( \text{InstanceOf}(o, c) \land \text{Family}(f') \land \text{MirrorOf}(f', c) \land \\&\text{InheritsStar}(f', f) \Big) & \blacksquare \end{array} \end{aligned}$$
+1. **Premises and existence/uniqueness of $c$ and $f'$:** Suppose $\text{StaticType}(o, f)$ and $\text{Family}(f)$ hold for some $o \in \mathcal{O}$ and $f \in \mathcal{I}$. Every runtime object $o \in \mathcal{O}$ is instantiated from a unique concrete component $c \in \mathcal{C}$ ($\text{InstanceOf}(o, c)$). By **Axiom 2**, $c$ directly inherits from a single family—its unique mirror family $f' \in \mathcal{I}$ satisfying $\text{Family}(f')$ and $\text{MirrorOf}(f', c)$—and from no trait. It remains to show that $\text{InheritsStar}(f', f)$.
+2. **First case split (excluded middle on the existence of a mirror component for $f$):**
+  - *Case 1:* $\exists c_2 \in \mathcal{C},\ \text{MirrorOf}(f, c_2)$ ($f$ is the mirror family of a concrete component $c_2$).
+  - *Case 2:* $\neg \exists c_2 \in \mathcal{C},\ \text{MirrorOf}(f, c_2)$ ($f$ is a purely abstract family with no mirror component).
+3. **Case 1 ($\exists c_2 \in \mathcal{C},\ \text{MirrorOf}(f, c_2)$):** We apply a second case split via the law of excluded middle on whether $c$ concretely inherits from $c_2$ in $\mathcal{C}$:
+  - **Subcase 1a ($\text{InheritsStarComp}(c, c_2)$):** Here $c$ transitively inherits from $c_2$ in the concrete component tree $\mathcal{C}$. Since $\text{MirrorOf}(f', c)$ and $\text{MirrorOf}(f, c_2)$, applying **Lemma 2** (embedding of $\mathcal{C}$ into the family graph over $\mathcal{I}$) directly projects this concrete inheritance path onto families:
+
+    $$
+    \text{InheritsStar}(f', f)
+    $$
+
+  - **Subcase 1b ($\neg \text{InheritsStarComp}(c, c_2)$):** Here $c$ does *not* concretely inherit from $c_2$ in $\mathcal{C}$, so $\text{StaticType}(o, f)$ cannot arise from concrete component inheritance toward $c_2$. Consequently, the subtyping link to $f$ must enter $\mathcal{I}$ via some contract $f_0 \in \mathcal{I}$ directly inherited by $c$ or by a concrete ancestor $c_1 \in \mathcal{C}$ ($\text{InheritsStarComp}(c, c_1)$) such that $\text{InheritsStar}(f_0, f)$. By **Axiom 2** (no trait inheritance, and a single directly inherited mirror family), $f_0$ is either $f'$ itself (when $c_1 = c$) or the mirror family of $c_1$—in which case **Lemma 2** yields $\text{InheritsStar}(f', f_0)$. By transitivity, this immediately gives:
+
+    $$
+    \text{InheritsStar}(f', f)
+    $$
+
+4. **Case 2 ($\neg \exists c_2 \in \mathcal{C},\ \text{MirrorOf}(f, c_2)$):** Here $f$ has no mirror component in $\mathcal{C}$, so $\text{StaticType}(o, f)$ again enters $\mathcal{I}$ through some contract $f_0 \in \mathcal{I}$ directly inherited by $c$ or by a concrete ancestor $c_1 \in \mathcal{C}$ ($\text{InheritsStarComp}(c, c_1)$) with $\text{InheritsStar}(f_0, f)$. By **Axiom 2** and **Lemma 2**, $f_0$ is either $f'$ (if $c_1 = c$) or an ancestor mirror family satisfying $\text{InheritsStar}(f', f_0)$, and by transitivity:
+
+    $$
+    \text{InheritsStar}(f', f)
+    $$
+
+5. **Conclusion:** Since Subcase 1a, Subcase 1b, and Case 2 exhaust all logical possibilities and each yields $\text{InheritsStar}(f', f)$, the unique pair $(c, f')$ satisfies all four conjuncts unconditionally. $\blacksquare$
+
+**Remark (Untangling OOP Subtyping Paths).** In traditional object-oriented languages (such as Java or C#), subtype polymorphism toward an interface $f$ arises from two entangled mechanisms: concrete class inheritance (inheriting from a superclass that directly or indirectly implements $f$) and abstract interface inheritance (implementing an interface or trait that extends $f$). Allowing concrete classes to implement arbitrary interfaces or traits at any level blurs the boundary between implementation hierarchy and contract hierarchy. Clprolf eliminates this entanglement via **Axiom 2**, which forbids components from inheriting from traits and restricts every component $c$ to inherit from a single family—its unique mirror family $f'$. Consequently, the proof of Lemma 3 cleanly isolates both mechanisms: **Subcase 1a** accounts for subtyping backed by concrete component inheritance (projected by **Lemma 2**), whereas **Subcase 1b** and **Case 2** account for pure contract-level subtyping within $\mathcal{I}$ (enforced by **Axiom 2**).
+
+6. **Example (Multiple Family Inheritance without Concrete Component Inheritance).** Consider an equine domain where the family graph $\mathcal{F}$ defines `Horse` (mirror of `HorseImpl`), `Donkey` (mirror of `DonkeyImpl`), and `Mule` (mirror of `MuleImpl`). In $\mathcal{F}$, `Mule` combines both contracts via multiple inheritance:
+
+$$
+\text{InheritsStar}(\text{Mule}, \text{Horse}) \quad \text{and} \quad \text{InheritsStar}(\text{Mule}, \text{Donkey})
+$$
+
+In the concrete component tree $\mathcal{C}$, however, single inheritance is preserved: `MuleImpl` inherits solely from `AnimalImpl` and *not* from `DonkeyImpl` (i.e., $\text{InheritsStarComp}(\text{MuleImpl}, \text{DonkeyImpl})$ is false).
+
+Suppose an operation expects a parameter of static type $f = \text{Donkey}$ and receives an instance $o$ of $c = \text{MuleImpl}$ (whose mirror is $f' = \text{Mule}$). Even though $f = \text{Donkey}$ has a concrete mirror component $c_2 = \text{DonkeyImpl}$ (Case 1 of Lemma 3), the proof avoids any invalid shortcut through $\text{InheritsStarComp}(c, c_2)$: it crosses the unique mirror $f' = \text{Mule}$ of $c = \text{MuleImpl}$ via Axiom 2 and directly concludes $\text{InheritsStar}(\text{Mule}, \text{Donkey})$.
 
 ---
 
-#### Lemma 4 — Hierarchical Confinement of Traits
+**Lemma 4 (Hierarchical Confinement of Traits).**
 
-For any object $o$ manipulated under a static trait type $t$, trait $t$ is necessarily found in the inheritance relation of a pivot family $f$ ($\text{InheritsStar}(f, t)$) located in the upward cone of the mirror hierarchy $f'$ of the concrete class $c$ of $o$.
+For any object $o$ manipulated under a static trait type $t$, trait $t$ is necessarily inherited by at least one family $f$ ($\text{InheritsStar}(f, t)$) belonging to the upward inheritance cone ($\text{InheritsStar}(f', f)$) of the unique mirror family $f'$ associated with the concrete component $c$ of $o$.
 
 $$\begin{aligned} \forall o \in \mathcal{O}, \forall t \in \mathcal{I} \; \Big( \text{StaticType}(o, t) \land \text{Trait}(t) \implies \exists! c \in \mathcal{C}, \exists! f' \in \mathcal{I}, \exists f \in \mathcal{I} \; \Big( & \text{InstanceOf}(o, c) \land \text{Family}(f') \land \text{MirrorOf}(f', c) \land \\ & \text{Family}(f) \land \text{InheritsStar}(f', f) \land \text{InheritsStar}(f, t) \Big) \Big) \end{aligned}$$
 
-*Deductive proof:*
+**Proof.** We first show that $t$ must be inherited through at least one family $f$ typing $o$ (via **Axiom 2** and **Axiom 5**), reducing the problem to a direct static family type so that **Lemma 3** applies immediately:
 
-$$\begin{aligned} \begin{array}{rll} 
-1. & \text{StaticType}(o, t) \land \text{Trait}(t) & \text{[Hypothesis]} \\ 
-2. & \exists! c \in \mathcal{C} \quad \text{InstanceOf}(o, c) & \text{[Unique dynamic OOP instance]} \\ 
-3. & \exists! f' \in \mathcal{I} \quad \text{Family}(f') \land \text{MirrorOf}(f', c) & \text{[Axioms 2 \& 3 — Uniqueness of mirror family]} \\ 
-4. & \forall t' \in \mathcal{I} \quad (\text{Trait}(t') \implies \neg \text{DirectImplement}(c, t')) & \text{[Axiom 2 — Prohibition of direct traits]} \\ 
-5. & \exists f \in \mathcal{I} \quad \text{Family}(f) \land \text{InheritsStar}(f', f) \land \text{InheritsStar}(f, t) & \text{[OOP resolution \& Lemma 1]} \\ 
-\hline 
-\therefore & \exists! c \in \mathcal{C}, \exists! f' \in \mathcal{I}, \exists f \in \mathcal{I} \; \Big( \text{InstanceOf}(o, c) \land \text{Family}(f') \land \text{MirrorOf}(f', c) \land \\ &\text{Family}(f) \land \text{InheritsStar}(f', f) \land \text{InheritsStar}(f, t) \Big) & \blacksquare 
-\end{array} \end{aligned}$$
+1. **Premises:** Suppose $\text{StaticType}(o, t)$ and $\text{Trait}(t)$ hold for some runtime object $o \in \mathcal{O}$ and some trait $t \in \mathcal{I}$.
+2. **Existence of a family $f$ typing $o$ and inheriting $t$ (via Axiom 2 and Axiom 5):** By **Axiom 2**, no concrete component in $\mathcal{C}$ can directly inherit from a trait; entry into the contract graph $\mathcal{I}$ occurs exclusively through families. Furthermore, by **Axiom 5**, traits can only inherit from other traits, ruling out any interleaving of families above traits. Consequently, by definition of static typing, $o$ can only hold the static trait type $t$ through at least one family $f \in \mathcal{I}$ ($\text{Family}(f)$) that types $o$ and transitively inherits $t$:
+
+$$
+\text{Family}(f) \land \text{StaticType}(o, f) \land \text{InheritsStar}(f, t)
+$$
+
+3. **Reduction to a direct static family type (via Lemma 3):** Everything thus reduces to the case where $o$ is directly manipulated under the static family type $f$ ($\text{StaticType}(o, f) \land \text{Family}(f)$). Applying **Lemma 3** directly to $o$ and $f$ immediately yields the unique concrete component $c \in \mathcal{C}$ and its unique mirror family $f' \in \mathcal{I}$ such that:
+
+$$
+\text{InstanceOf}(o, c) \land \text{Family}(f') \land \text{MirrorOf}(f', c) \land \text{InheritsStar}(f', f)
+$$
+
+4. **Conclusion:** Combining the unique pair $(c, f')$ from **Lemma 3** with the family $f$ from Step 2 establishes all six conjuncts unconditionally. $\blacksquare$
+
+*Remark.* Unlike $c$ and $f'$, the witnessing family $f$ is not necessarily unique ($\exists f \in \mathcal{I}$): whereas each concrete component has a unique mirror family, a single trait $t$ can be inherited by multiple families—so more than one family $f$ in the upward inheritance cone of $f'$ may satisfy $\text{StaticType}(o, f)$ and $\text{InheritsStar}(f, t)$. However, by **Lemma 3**, every such witness family $f$ projects onto the exact same unique pair $(c, f')$, guaranteeing unambiguous concrete resolution.
 
 ---
 
@@ -572,10 +628,10 @@ $$\begin{aligned} \begin{array}{rll}
 
 The reflexive-transitive closure of inheritance between components preserves belonging to the same conceptual domain by transitivity.
 
-$$\forall c_1, c_2 \in \mathcal{C}, \quad \text{InheritStarComponent}(c_1, c_2) \implies \text{SameDomain}(c_1, c_2)$$
+$$\forall c_1, c_2 \in \mathcal{C}, \quad \text{InheritsStarComp}(c_1, c_2) \implies \text{SameDomain}(c_1, c_2)$$
 
 *Proof (by structural induction on the direct inheritance chain):*
-The base case ($c_1 = c_2$) is reflexive. For every direct inheritance step $\text{DirectInheritComponent}(a, b)$, Axiom 5 guarantees $\text{SameDomain}(a, b)$. By transitivity of the domain equivalence relation along the $\text{InheritStarComponent}$ chain, the property propagates across the entire inheritance cone. $\blacksquare$
+The base case ($c_1 = c_2$) holds by reflexivity of $\text{SameDomain}$. For every direct inheritance step $\text{DirectInheritComponent}(a, b)$ within $\mathcal{C}$, **Axiom 5 (Section IV)** guarantees $\text{SameDomain}(a, b)$. By transitivity of the domain equivalence relation along the $\text{InheritsStarComp}$ chain, the property propagates across the entire inheritance cone. $\blacksquare$
 
 ---
 
@@ -586,7 +642,7 @@ Likewise, extended inheritance between family interfaces guarantees strict step-
 $$\begin{aligned} \forall f_1, f_2 \in \mathcal{I}, \quad \big( \text{Family}(f_1) \land \text{Family}(f_2) \land \text{InheritsStar}(f_1, f_2) \big) \implies \text{SameDomainFamily}(f_1, f_2) \end{aligned}$$
 
 *Proof:*
-Direct consequence of Axiom 6 ($\text{DirectInherit} \implies \text{SameDomainFamily}$) lifted by the transitive closure $\text{InheritsStar}$. $\blacksquare$
+Since **Axiom 5** forbids traits from inheriting from families, every intermediate node along an inheritance chain from $f_1$ to $f_2$ is necessarily a family. The result then follows directly from **Axiom 6** ($\text{DirectInherit} \implies \text{SameDomainFamily}$) lifted over the reflexive-transitive closure $\text{InheritsStar}$ by reflexivity (for $f_1 = f_2$) and transitivity of $\text{SameDomainFamily}$. $\blacksquare$
 
 ---
 
@@ -596,34 +652,77 @@ Whereas Lemmas 3 and 4 establish purely topological reachability in the inherita
 
 #### Theorem 1 — Neutrality over Components of Family Polymorphism
 
-For any object $o$ statically typed by a family $f$, there exists a unique concrete class $c$ of which $o$ is the direct instance, and a unique mirror family $f'$ anchored to $c$, such that $f'$ inherits from $f$, belongs to the same conceptual domain as $f$, and guarantees semantic equivalence with the concrete component $c$.
+For any object $o$ statically typed by a family $f$, there exists a unique concrete component $c$ of which $o$ is the direct instance, and a unique mirror family $f'$ anchored to $c$, such that $f'$ inherits from $f$, belongs to the same conceptual domain as $f$, and guarantees semantic equivalence with the concrete component $c$.
 
-$$\begin{aligned} \forall o \in \mathcal{O}, \, f \in \mathcal{F}, \quad & \Big( \text{StaticType}(o, f) \land \text{Family}(f) \Big) \implies \\  & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{F} \; \Big( \text{InstanceOf}(o, c) \land \text{MirrorOf}(f', c) \land \text{SemEquiv}(c, f') \land \\ & \quad \text{InheritsStar}(f', f) \land \text{SameDomainFamily}(f', f) \Big) \end{aligned}$$
+$$\begin{aligned}
+\forall o \in \mathcal{O}, \, f \in \mathcal{I}, \quad & \Big( \text{StaticType}(o, f) \land \text{Family}(f) \Big) \implies \\
+ & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{I} \; \Big( \text{InstanceOf}(o, c) \land \text{Family}(f') \land \text{MirrorOf}(f', c) \land \\
+ & \quad \text{SemEquiv}(c, f') \land \text{InheritsStar}(f', f) \land \text{SameDomainFamily}(f', f) \Big)
+\end{aligned}$$
 
 *Deductive proof:*
 
-$$\begin{aligned} \begin{array}{rll} 1. & \text{StaticType}(o, f) \land \text{Family}(f) & \text{[Hypothesis]} \\  2. & \exists! c \in \mathcal{C} \quad \text{InstanceOf}(o, c) & \text{[Concrete instantiation axiom in } \mathcal{C} \text{]} \\  3. & \exists! f' \in \mathcal{F} \quad \text{MirrorOf}(f', c) & \text{[Axioms 2 and 3 — Strict 1:1 mirror anchoring]} \\  4. & \text{SemEquiv}(c, f') & \text{[Definition of MirrorOf on } f' \text{]} \\  5. & \text{InheritsStar}(f', f) & \text{[Lemma 3 — Typing compatibility in } \mathcal{F} \text{]} \\  6. & \text{SameDomainFamily}(f', f) & \text{[Lemma 6]} \\  \hline \therefore & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{F} \; \Big( \text{InstanceOf}(o, c) \land \text{MirrorOf}(f', c) \land & \\  & \quad \text{SemEquiv}(c, f') \land \text{InheritsStar}(f', f) \land \text{SameDomainFamily}(f', f) \Big) & \blacksquare \end{array} \end{aligned}$$
+$$\begin{aligned}
+\begin{array}{rll}
+1. & \text{StaticType}(o, f) \land \text{Family}(f) & \text{[Hypothesis: qualification by a family interface]} \\
+2. & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{I} \quad \text{InstanceOf}(o, c) \land \text{Family}(f') \land & \\
+ & \quad \text{MirrorOf}(f', c) \land \text{InheritsStar}(f', f) & \text{[Direct application of Lemma 3]} \\
+3. & \text{SemEquiv}(c, f') & \text{[Definition of MirrorOf on } f' \text{]} \\
+4. & \text{SameDomainFamily}(f', f) & \text{[Lemma 6 on } \text{InheritsStar}(f', f) \text{]} \\
+\hline
+\therefore & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{I} \; \Big( \text{InstanceOf}(o, c) \land \text{Family}(f') \land \text{MirrorOf}(f', c) \land & \\
+ & \quad \text{SemEquiv}(c, f') \land \text{InheritsStar}(f', f) \land \text{SameDomainFamily}(f', f) \Big) & \blacksquare
+\end{array}
+\end{aligned}$$
 
 ---
 
 #### Corollary 1.1 — Neutrality over Components of Trait Polymorphism
 
-For any object $o$ statically typed by a trait $t$, there exists a unique concrete class $c$ of which $o$ is the direct instance, a unique mirror family $f'$ anchored to $c$, and a pivot family $f$ deriving from $t$, such that $f'$ guarantees semantic equivalence with $c$, derives from $f$, and belongs to the same conceptual domain as $f$.
+For any object $o$ statically typed by a trait $t$, there exists a unique concrete component $c$ of which $o$ is the direct instance, a unique mirror family $f'$ anchored to $c$, and a pivot family $f$ inheriting from $t$, such that $f'$ guarantees semantic equivalence with $c$, inherits from $f$, belongs to the same conceptual domain as $f$, and $f$ has a target role compatible with $t$.
 
-$$\begin{aligned} \forall o \in \mathcal{O}, \, t \in \mathcal{I}, \quad & \Big( \text{StaticType}(o, t) \land \text{Trait}(t) \Big) \implies \\  & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{F}, \, \exists f \in \mathcal{F} \; \Big( \text{InstanceOf}(o, c) \land \text{Family}(f') \land \text{MirrorOf}(f', c) \land \\  & \quad \text{SemEquiv}(c, f') \land \text{Family}(f) \land \text{InheritsStar}(f', f) \land \\  & \quad \text{SameDomainFamily}(f', f) \land \text{InheritsStar}(f, t) \Big) \end{aligned}$$
+$$\begin{aligned}
+\forall o \in \mathcal{O}, \, t \in \mathcal{I}, \quad & \Big( \text{StaticType}(o, t) \land \text{Trait}(t) \Big) \implies \\
+ & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{I}, \, \exists f \in \mathcal{I} \; \Big( \text{InstanceOf}(o, c) \land \text{Family}(f') \land \text{MirrorOf}(f', c) \land \\
+ & \quad \text{SemEquiv}(c, f') \land \text{Family}(f) \land \text{InheritsStar}(f', f) \land \\
+ & \quad \text{SameDomainFamily}(f', f) \land \text{InheritsStar}(f, t) \land \\
+ & \quad \big( \text{TargetBusiness}(f) \implies \text{TargetBusiness}(t) \big) \land \\
+ & \quad \big( \text{TargetTech}(f) \implies \text{TargetTech}(t) \big) \land \\
+ & \quad \big( \text{TargetSystemAgent}(f) \implies \text{TargetSystemAgent}(t) \big) \Big)
+\end{aligned}$$
 
 *Deductive proof:*
 
-$$\begin{aligned} \begin{array}{rll} 1. & \text{StaticType}(o, t) \land \text{Trait}(t) & \text{[Hypothesis: qualification by a trait interface]} \\  2. & \exists! c \in \mathcal{C}, \exists! f' \in \mathcal{F}, \exists f \in \mathcal{F} \quad \text{InstanceOf}(o, c) \land & \\  & \quad \text{Family}(f') \land \text{MirrorOf}(f', c) \land \text{Family}(f) \land & \\  & \quad \text{InheritsStar}(f', f) \land \text{InheritsStar}(f, t) & \text{[Direct application of Lemma 4]} \\  3. & \text{SemEquiv}(c, f') & \text{[Definition of MirrorOf on } f' \text{]} \\  4. & \text{SameDomainFamily}(f', f) & \text{[Lemma 6 on } \text{InheritsStar}(f', f) \text{]} \\  \hline \therefore & \exists! c \in \mathcal{C}, \exists! f' \in \mathcal{F}, \exists f \in \mathcal{F} \; \Big( \text{InstanceOf}(o, c) \land & \\  & \quad \text{Family}(f') \land \text{MirrorOf}(f', c) \land \text{SemEquiv}(c, f') \land & \\  & \quad \text{Family}(f) \land \text{InheritsStar}(f', f) \land \text{SameDomainFamily}(f', f) \land & \\  & \quad \text{InheritsStar}(f, t) \Big) & \blacksquare \end{array} \end{aligned}$$
+$$\begin{aligned}
+\begin{array}{rll}
+1. & \text{StaticType}(o, t) \land \text{Trait}(t) & \text{[Hypothesis: qualification by a trait interface]} \\
+2. & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{I}, \, \exists f \in \mathcal{I} \quad \text{InstanceOf}(o, c) \land & \\
+ & \quad \text{Family}(f') \land \text{MirrorOf}(f', c) \land \text{Family}(f) \land & \\
+ & \quad \text{InheritsStar}(f', f) \land \text{InheritsStar}(f, t) & \text{[Direct application of Lemma 4]} \\
+3. & \text{SemEquiv}(c, f') & \text{[Definition of MirrorOf on } f' \text{]} \\
+4. & \text{SameDomainFamily}(f', f) & \text{[Lemma 6 on } \text{InheritsStar}(f', f) \text{]} \\
+5. & \big( \text{TargetBusiness}(f) \implies \text{TargetBusiness}(t) \big) \land & \\
+ & \quad \big( \text{TargetTech}(f) \implies \text{TargetTech}(t) \big) \land & \\
+ & \quad \big( \text{TargetSystemAgent}(f) \implies \text{TargetSystemAgent}(t) \big) & \text{[Lemma 1 on } \text{InheritsStar}(f, t) \text{]} \\
+\hline
+\therefore & \exists! c \in \mathcal{C}, \, \exists! f' \in \mathcal{I}, \, \exists f \in \mathcal{I} \; \Big( \text{InstanceOf}(o, c) \land \text{Family}(f') \land \text{MirrorOf}(f', c) \land & \\
+ & \quad \text{SemEquiv}(c, f') \land \text{Family}(f) \land \text{InheritsStar}(f', f) \land & \\
+ & \quad \text{SameDomainFamily}(f', f) \land \text{InheritsStar}(f, t) \land & \\
+ & \quad \big( \text{TargetBusiness}(f) \implies \text{TargetBusiness}(t) \big) \land & \\
+ & \quad \big( \text{TargetTech}(f) \implies \text{TargetTech}(t) \big) \land & \\
+ & \quad \big( \text{TargetSystemAgent}(f) \implies \text{TargetSystemAgent}(t) \big) \Big) & \blacksquare
+\end{array}
+\end{aligned}$$
 
 ---
 
 ### Synthesis — Neutrality of Interfaces over Components
 
-> Theorem 1 and Corollary 1.1 establish the following conclusion: **interface polymorphism—whether expressed through families or traits—never constitutes a semantic or domain betrayal of the concrete code.** The formal system of components, atoms, and parts is thereby preserved.
+> Theorem 1 and Corollary 1.1 establish the following conclusion: **interface polymorphism—whether expressed through families or traits—never constitutes a semantic, domain, or architectural-role betrayal of the concrete code.** The formal system of components, atoms, and parts is thereby preserved.
 > 
 > 1. **Semantic fidelity between interfaces and components is inviolable:** The anchoring link (`MirrorOf`) coupled with equivalence (`SemEquiv`) guarantees that the execution component rigorously concretizes the meaning qualified by the contract.
-> 2. **Domain invariance is preserved:** Step-by-step transitive propagation (`InheritsStar` and `InheritStarComponent`) ensures that no conceptual leak or illegitimate hybridization corrupts the initial business territory.
+> 2. **Domain invariance is preserved:** Step-by-step transitive propagation (`InheritsStar` and `InheritsStarComp`) ensures that no conceptual leak or illegitimate hybridization corrupts the initial business territory.
+> 3. **Architectural target-role preservation is guaranteed:** Under trait polymorphism (Corollary 1.1), any cross-cutting trait $t$ is necessarily mediated by a pivot family $f$ whose target role (`TargetBusiness`, `TargetTech`, or `TargetSystemAgent`) is compatible with $t$, preventing role betrayal across architectural boundaries.
 
 ---
 
@@ -635,7 +734,7 @@ $$\begin{aligned} \forall f \in \mathcal{F}, \quad \text{Family}(f) \implies & \
 
 *Deductive proof:*
 
-$$\begin{aligned} \begin{array}{rll} 1. & \text{Family}(f) & \text{[Hypothesis]} \\  2. & \forall c \in \mathcal{C}, \quad \exists! f'_c \in \mathcal{F} \quad \text{MirrorOf}(f'_c, c) & \text{[Axioms 2 and 3 — Left injectivity of mirror]} \\  3. & \text{Let } C_f = \{ c \in \mathcal{C} \mid \text{MirrorOf}(f, c) \} & \text{[Set of mirror components of } f \text{]} \\  4. & \text{Case } C_f = \emptyset \implies \neg \exists c \in \mathcal{C} \; \text{MirrorOf}(f, c) & \text{[Pure specification: 0 component]} \\  5. & \text{Case } C_f \neq \emptyset \implies \exists c \in \mathcal{C} \; \text{MirrorOf}(f, c) & \text{[Concretization: 1 to } N \text{ components]} \\  \hline \therefore & \text{A family corresponds to 0 or more mirror components} & \blacksquare \end{array} \end{aligned}$$
+$$\begin{aligned} \begin{array}{rll} 1. & \text{Family}(f) & \text{[Hypothesis]} \\  2. & \forall c \in \mathcal{C}, \quad \exists! f'_c \in \mathcal{F} \quad \text{MirrorOf}(f'_c, c) & \text{[Axioms 2 and 3 — Left totality of mirror]} \\  3. & \text{Let } C_f = \{ c \in \mathcal{C} \mid \text{MirrorOf}(f, c) \} & \text{[Set of mirror components of } f \text{]} \\  4. & \text{Case } C_f = \emptyset \implies \neg \exists c \in \mathcal{C} \; \text{MirrorOf}(f, c) & \text{[Pure specification: 0 component]} \\  5. & \text{Case } C_f \neq \emptyset \implies \exists c \in \mathcal{C} \; \text{MirrorOf}(f, c) & \text{[Concretization: 1 to } N \text{ components]} \\  \hline \therefore & \text{A family corresponds to 0 or more mirror components} & \blacksquare \end{array} \end{aligned}$$
 
 ---
 
@@ -653,14 +752,36 @@ $$\begin{aligned} \begin{array}{rll} 1. & \text{Family}(f) & \text{[Hypothesis]}
 
 #### Theorem 4 — Factorization and Requalification of OOP Polymorphism
 
-For any homogeneous OOP class $cl$ directly implementing a set of OOP interfaces $\{int_1, \dots, int_k\}$, there exists a domain requalification function $\psi : \mathcal{I}_{\text{oop}} \to (\mathcal{F} \cup \mathcal{T})$, a unique formal component $c \in \mathcal{C}$, and a unique pivot mirror family $f_{\text{pivot}} \in \mathcal{F}$ such that:
+For any homogeneous OOP class $cl$ (annotated with `@ClAgent`, `@ClWorker`, or `@ClSystem`) directly implementing a set of OOP interfaces $\{int_1, \dots, int_k\}$, there exists a domain requalification function $\psi : \mathcal{I}_{\text{oop}} \to \mathcal{I}$ (where $\mathcal{I} = \mathcal{F} \cup \mathcal{T}$), a unique formal component $c \in \mathcal{C}$, and a unique pivot mirror family $f_{\text{pivot}} \in \mathcal{I}$ such that:
 1. $cl$ concretizes component $c \in \mathcal{C}$ ($\text{Realizes}(cl, c)$).
 2. The unique direct mirror family of component $c$ is $f_{\text{pivot}}$ ($\text{MirrorOf}(f_{\text{pivot}}, c)$).
-3. Each OOP interface $int_j$ is requalified by $\psi$ either as a **Family** ($\psi(int_j) \in \mathcal{F}$) or as a **Trait** ($\psi(int_j) \in \mathcal{T}$).
+3. Each OOP interface $int_j$ is requalified by $\psi$ either as a **Family** ($\text{Family}(\psi(int_j))$) or as a **Trait** ($\text{Trait}(\psi(int_j))$).
 4. $f_{\text{pivot}}$ gathers and inherits in the Abstract World $\mathcal{I}$ from the set of requalified abstractions $\psi(int_j)$.
-5. For every interface requalified as a family ($\psi(int_j) \in \mathcal{F}$), business domain invariance is strictly preserved ($\text{SameDomainFamily}(f_{\text{pivot}}, \psi(int_j))$).
+5. For every interface requalified as a family ($\text{Family}(\psi(int_j))$), business domain invariance is strictly preserved ($\text{SameDomainFamily}(f_{\text{pivot}}, \psi(int_j))$).
 
-$$\begin{aligned} \forall cl \in \mathcal{C}_{\text{oop}}, \, \forall \{int_1, \dots, int_k\} \subseteq \mathcal{I}_{\text{oop}}, \quad & \Big( \big(\bigwedge_{j=1}^k \text{ImplementsOOP}(cl, int_j)\big) \Big) \implies \\  & \exists! c \in \mathcal{C}, \, \exists! f_{\text{pivot}} \in \mathcal{F} \; \Big( \text{Realizes}(cl, c) \;\land\; \text{MirrorOf}(f_{\text{pivot}}, c) \;\land\; \\ & \big(\bigwedge_{j=1}^k \text{InheritsStar}(f_{\text{pivot}}, \psi(int_j))\big) \Big) \end{aligned}$$
+$$\begin{aligned}
+\forall cl \in \mathcal{C}_{\text{oop}}, \, \forall \{int_1, \dots, int_k\} \subseteq \mathcal{I}_{\text{oop}}, \quad & \Big( \big(\text{Annotates}(cl, \text{@ClAgent}) \lor \text{Annotates}(cl, \text{@ClWorker}) \lor \text{Annotates}(cl, \text{@ClSystem})\big) \;\land \\
+ & \quad \big(\bigwedge_{j=1}^k \text{ImplementsOOP}(cl, int_j)\big) \Big) \implies \\
+ & \exists \psi : \mathcal{I}_{\text{oop}} \to \mathcal{I}, \, \exists! c \in \mathcal{C}, \, \exists! f_{\text{pivot}} \in \mathcal{I} \; \Big( \text{Realizes}(cl, c) \;\land\; \text{Family}(f_{\text{pivot}}) \;\land \\
+ & \quad \text{MirrorOf}(f_{\text{pivot}}, c) \;\land\; \big(\bigwedge_{j=1}^k \text{InheritsStar}(f_{\text{pivot}}, \psi(int_j))\big) \;\land \\
+ & \quad \big(\bigwedge_{j=1}^k \big(\text{Family}(\psi(int_j)) \implies \text{SameDomainFamily}(f_{\text{pivot}}, \psi(int_j))\big)\big) \Big)
+\end{aligned}$$
+
+*Deductive proof:*
+
+$$\begin{aligned}
+\begin{array}{rll}
+1. & \big(\text{Annotates}(cl, \text{@ClAgent}) \lor \text{Annotates}(cl, \text{@ClWorker}) \lor \\ &\text{Annotates}(cl, \text{@ClSystem})\big) \land \bigwedge_{j=1}^k \text{ImplementsOOP}(cl, int_j) & \text{[Hypothesis: homogeneous OOP class]} \\
+2. & \exists! c \in \mathcal{C} \quad \text{Realizes}(cl, c) & \text{[Converse Component Axioms (Section IV)]} \\
+3. & \exists! f_{\text{pivot}} \in \mathcal{I} \quad \text{Family}(f_{\text{pivot}}) \land \text{MirrorOf}(f_{\text{pivot}}, c) & \text{[Axioms 2 and 3 (Section V) — Unique mirror family]} \\
+4. & \exists \psi : \mathcal{I}_{\text{oop}} \to \mathcal{I}, \, \forall j \in \{1, \dots, k\}, \quad \text{Realizes}(int_j, \psi(int_j)) \land \\ &\big(\text{Family}(\psi(int_j)) \lor \text{Trait}(\psi(int_j))\big) & \text{[Converse Family/Trait Axioms (Section V)]} \\
+5. & \forall j \in \{1, \dots, k\}, \quad \text{InheritsStar}(f_{\text{pivot}}, \psi(int_j)) & \text{[Axioms 2 and 3 (Section V): no direct traits on } c \text{;} \\
+   & & \text{all realized contracts factor through } f_{\text{pivot}} \text{]} \\
+6. & \forall j \in \{1, \dots, k\}, \quad \text{Family}(\psi(int_j)) \implies \\ &\text{SameDomainFamily}(f_{\text{pivot}}, \psi(int_j)) & \text{[Lemma 6 on } \text{InheritsStar}(f_{\text{pivot}}, \psi(int_j)) \text{]} \\
+\hline
+\therefore & \exists \psi : \mathcal{I}_{\text{oop}} \to \mathcal{I}, \, \exists! c \in \mathcal{C}, \, \exists! f_{\text{pivot}} \in \mathcal{I} \; \Big( \text{Realizes}(cl, c) \land \text{Family}(f_{\text{pivot}}) \land \\ &\text{MirrorOf}(f_{\text{pivot}}, c) \land \quad \big(\bigwedge_{j=1}^k \text{InheritsStar}(f_{\text{pivot}}, \psi(int_j))\big) \land \\ &\big(\bigwedge_{j=1}^k \big(\text{Family}(\psi(int_j)) \implies \text{SameDomainFamily}(f_{\text{pivot}}, \psi(int_j))\big)\big) \Big) & \blacksquare
+\end{array}
+\end{aligned}$$
 
 ---
 
