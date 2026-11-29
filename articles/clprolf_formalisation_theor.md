@@ -1,5 +1,3 @@
-<!-- VVERSION 3.9 -->
-
 # Formalisation axiomatique d'une topologie logicielle orientée objet et vérification statique des domaines : le modèle Clprolf
 
 Axiomatic Formalization of an Object-Oriented Software Topology and Static Domain Verification: The Clprolf Model
@@ -471,6 +469,25 @@ $$\forall cl \in \mathcal{C}_{\text{poo}} \; \Big( \text{Annote}(cl, \text{@ClSy
 
 $$\forall s \in \mathcal{S}_{\text{poo}} \; \Big( \text{SubsystemPOO}(s) \implies \exists! p, \exists A \; \big( \text{Partie}(p, A) \land \text{Realise}(s, p) \big) \Big)$$
 
+> **Remarque — Émergence topologique des composants et cohérence des axiomes (Section IV)**
+> 
+> L'ensemble des axiomes de la Section IV forme un système logique cohérent (exempt de contradiction interne et admettant des modèles finis non triviaux) dont la géométrie descendante justifie directement l'existence et la partition des trois rôles de composants de Clprolf :
+> 
+> **1. Justification topologique des trois rôles de composants (`@ClAgent`, `@ClWorker`, `@ClSystem`)**
+> * **La dualité domaine / support engendre le couple `ComposantMetier` – `ComposantTech` (Axiomes 1b, 2 et 3) :** Tout travail automatisé articule deux dimensions orthogonales : la logique d'un domaine métier ($\mathcal{M}_h$) et un support d'exécution ($se_h$). Projetée dans chaque partie $p$ de l'application ($\text{Simule}(p, m)$ face à $\text{Associe}(t, p)$), cette dualité impose au niveau de l'atome $d = (c, t)$ une séparation stricte entre le **pilote métier** (`ComposantMetier`, `@ClAgent`), qui porte les règles et décisions du sous-domaine $m \subseteq \mathcal{M}_h$, et l'**exécutant technique** (`ComposantTech`, `@ClWorker`), qui opère sur le support sans logique métier.
+> 
+> * **La délégation d'infrastructure engendre l'`AgentSysteme` (Axiomes 2, 3 et 3c) :** L'infrastructure possède elle-même des logiques complexes (protocoles réseau, bus matériels, transactions, stockage) qui ne relèvent pas du domaine métier ($m = \emptyset$ dans l'Axiome 2 pour les bibliothèques et parties purement techniques), mais dépassent le rôle d'un simple exécutant passif. Lorsqu'un `ComposantTech` délègue cette complexité ($\text{DelegueA}(t, s)$, Axiome 3c), l'auto-similarité de la structure atomique (Axiome 3) fait émerger un **atome système** $s = (a, w)$ gouverné par un pilote dédié — l'**`AgentSysteme` (`@ClSystem`)** — qui orchestre la logique d'infrastructure et pilote son propre `ComposantTech` bas niveau $w$.
+> 
+> * **Partition exclusive et formes autonomes (Axiome 4 et définitions autonomes) :** L'Axiome 4 garantit que ces trois rôles forment une partition disjointe de $\mathcal{C}$, tandis que les définitions autonomes ($\text{ContientDirect}$ sans $\text{Combine}$) autorisent chacun à exister isolément dans une partie $p$ lorsqu'un couplage pilote/exécutant n'est pas requis (par exemple un algorithme métier pur ou un utilitaire technique autonome).
+> 
+> 
+> **2. Consistance et stratification non circulaire du système**
+> * **Ancrage téléologique sans rétroaction (Axiomes 1, 1b.1 et 1b.2) :** L'application ($\text{AppAutom}(A)$) s'ancre sur un travail $h$ déterminé par un objectif ($\text{ButHumain}(G)$), un unique domaine ($\exists! \mathcal{M}$) et un unique support ($\exists! se_h$). La réciproque définitionnelle (Axiome 1b.2) ferme cette caractérisation au niveau téléologique sans rétroagir sur les couches logicielles inférieures, écartant tout cycle déductif.
+> 
+> * **Exclusivité locale, récursivité orientée et invariance par héritage (Axiomes 3b, 3c, 4 et 5) :** L'unicité de l'atome porté par un pilote $c$ est circonscrite à une même application $A$ ($d_1 = d_2$, préservant la réutilisation inter-applications). La délégation $\text{DelegueA}$ descend strictement vers le substrat système sans jamais rebasculer vers un `ComposantMetier`, tandis que l'Axiome 5 verrouille l'invariance du domaine le long des hiérarchies d'héritage ($\text{HeriteDirectComposant} \implies \text{MemeDomaine}$).
+> 
+> * **Bijection structurelle avec le code POO (`*-VERS-CLPROLF` et `RECIPR-*`) :** Les axiomes directs et réciproques établissent une correspondance bijective ($\exists!$) entre les entités formelles et les artefacts annotés (`@ClAgent`, `@ClWorker`, `@ClSystem`, `SubsystemPOO`), l'exclusivité entre `@ClAgent` et `@ClSystem` empêchant toute ambiguïté lors de la reconstruction d'un atome à partir d'une injection de dépendance.
+>
 
 ## V. Axiomes et théorèmes sur les interfaces 
 
@@ -548,7 +565,7 @@ $$\begin{aligned} \forall f, t \in \mathcal{I} \; &\Big( \text{Famille}(f) \land
 
 *Preuve déductive (Récurrence structurelle sur la longueur du chemin $k \ge 1$, puisque $f \neq t$ par disjonction des familles et des traits ; en notant $\text{Target}(x)$ de manière générique pour chacun des prédicats $\text{TargetMetier}(x)$, $\text{TargetTech}(x)$ et $\text{TargetAgentSyst}(x)$) :*
 
-$$\begin{array}{rll} 1. & \text{Famille}(f) \land \text{Trait}(t) \land \text{HeriteStar}(f, t) & \text{[Hypothèse]} \\ 2. & \text{Cas de base } (k=1) : \text{HeriteDirect}(f, t) \implies \big(\text{Target}(f) \implies \text{Target}(t)\big) & \text{[Application directe de l'Axiome 4]} \\ 3. & \text{Pas récursif } (k+1) : \exists i \in \mathcal{I} \; \big(\text{HeriteStar}(f, i) \land \text{HeriteDirect}(i, t)\big) & \text{[Décomposition de la chaîne d'interfaces]} \\ 4. & \text{Trait}(i) \lor \text{Famille}(i) & \text{[Partition de } \mathcal{I} \text{ en traits et familles]} \\ 5. & \text{Target}(f) \implies \text{Target}(i) & \text{[Hypothèse de récurrence si Trait(i) ; Axiomes 5 et 6b si Famille(i)]} \\ 6. & \text{HeriteDirect}(i, t) \implies \big(\text{Target}(i) \implies \text{Target}(t)\big) & \text{[Axiome 4 appliqué sur } i \to t \text{]} \\ 7. & \text{Target}(f) \implies \text{Target}(t) & \text{[Transitivité de l'implication]} \\ \hline \therefore & \text{HeriteStar}(f, t) \implies \big( \text{TargetMetier}(f) \implies \text{TargetMetier}(t) \big) \land \dots & \blacksquare \end{array}$$
+$$\begin{array}{rll} 1. & \text{Famille}(f) \land \text{Trait}(t) \land \text{HeriteStar}(f, t) & \text{[Hypothèse]} \\ 2. & \text{Cas de base } (k=1) : \text{HeriteDirect}(f, t) \implies \big(\text{Target}(f) \implies \text{Target}(t)\big) & \text{[Application directe de l'Axiome 4]} \\ 3. & \text{Pas récursif } (k+1) : \exists i \in \mathcal{I} \; \big(\text{HeriteStar}(f, i) \land \text{HeriteDirect}(i, t)\big) & \text{[Décomposition de la chaîne d'interfaces]} \\ 4. & \text{Trait}(i) \lor \text{Famille}(i) & \text{[Partition de } \mathcal{I} \text{ en traits et familles]} \\ 5. & \text{Target}(f) \implies \text{Target}(i) & \text{[Hypothèse de récurr. si Trait(i) ; Axiomes 5 et 6b si Famille(i)]} \\ 6. & \text{HeriteDirect}(i, t) \implies \big(\text{Target}(i) \implies \text{Target}(t)\big) & \text{[Axiome 4 appliqué sur } i \to t \text{]} \\ 7. & \text{Target}(f) \implies \text{Target}(t) & \text{[Transitivité de l'implication]} \\ \hline \therefore & \text{HeriteStar}(f, t) \implies \big( \text{TargetMetier}(f) \implies \text{TargetMetier}(t) \big) \land \dots & \blacksquare \end{array}$$
 
 **Remarque (Stratification en deux phases des chemins d'une famille vers un trait).** Comme l'**Axiome 5** interdit aux traits d'hériter de familles, un chemin d'héritage partant d'une famille $f$ vers un trait $t$ ne peut jamais entrelacer des familles et des traits (des motifs tels que $f \to t' \to f'$ sont impossibles). Tout chemin dans $\text{HeriteStar}(f, t)$ est donc strictement stratifié en deux phases contiguës :
 
@@ -809,6 +826,27 @@ $$\begin{aligned}
 \end{aligned}$$
 
 ---
+
+> **Remarque — Boussole topologique des Mondes Abstrait ($\mathcal{I}$) et Concret ($\mathcal{C}$)**
+> 
+> **Convention d'orientation :** Dans l'ensemble de ce document, les relations d'héritage ($\text{HeriteDirect}(x, y)$) et d'ancrage ($\text{Miroir}(c, f)$) sont systématiquement orientées **de l'enfant $x$ vers le parent $y$** ($x \to y$, conformément au sens de la généralisation UML). Parcourir un chemin revient donc toujours à progresser des entités les plus spécialisées vers les abstractions les plus générales.
+> 
+> **1. Le Monde Abstrait ($\mathcal{I} = \mathcal{F} \sqcup \mathcal{T}$) : îlots de familles et canopée des traits**
+> 
+> Sous l'effet des axiomes précédents, le graphe orienté acyclique $(\mathcal{I}, \text{HeriteDirect})$ s'organise selon une géométrie stratifiée entre **sources** et **puits** :
+> 
+> * **Les sources (degré entrant nul) et les îlots de familles ($\mathcal{F}$) :** Dans $\mathcal{I}$, les `@ClFamily` les plus spécialisées (dont aucune sous-famille n'hérite) constituent les **sources** des lignées : aucun arc n'y entre, les flèches en partent vers leurs parents. Prises entre elles, les familles forment des composantes connexes hermétiques, strictement mono-domaines et mono-polarités (Axiomes 6 et 6b).
+> 
+> * **La canopée des traits ($\mathcal{T}$) et les puits (degré sortant nul) :** L'Axiome 5 interdit à un `@ClTrait` d'hériter d'une `@ClFamily`. Les arcs reliant les deux sous-ensembles sont donc strictement unidirectionnels ($\mathcal{F} \to \mathcal{T}$) : un chemin d'héritage peut passer d'une famille vers un trait, mais ne peut jamais revenir d'un trait vers une famille. L'ensemble $\mathcal{T}$ forme ainsi une **zone terminale close** dont les traits maximaux (qui n'héritent d'aucun autre trait) sont des **puits** du graphe : tout chemin d'héritage qui entre dans $\mathcal{T}$ y aboutit sans pouvoir se poursuivre au-delà.
+> 
+> 
+> Les traits opèrent dès lors comme des *interfaces d'interfaces* : situés du côté des puits, ils permettent de fédérer des îlots de domaines distincts tout en contenant la transversalité. Leurs *targets* (polarités) — le plus souvent restreintes à une seule valeur — filtrent strictement les types d'îlots autorisés à s'y connecter, évitant ainsi de mélanger des natures architecturales incompatibles et préservant le cloisonnement global du système.
+> 
+> **2. Le Monde Concret ($\mathcal{C}$) : îlots d'implémentation et familles sémantiques**
+> 
+> Ontologiquement séparé du Monde Abstrait, le graphe d'héritage des composants concrets ($\mathcal{C}$) se fragmente en composantes connexes indépendantes : on y trouve **un îlot par implémentation complète d'un type de domaine précis**. Le terme `@ClFamily` traduit directement cette vocation : il ne désigne pas la hiérarchie d'héritage abstraite, mais la **famille d'implémentations** partageant une même sémantique domaniale. Par le plongement de $\mathcal{C}$ dans $\mathcal{F}$ (via l'unique famille miroir de chaque composant, orientée $c \to f$), un même îlot abstrait de familles peut ainsi accueillir plusieurs îlots concrets distincts réalisant cette sémantique commune — variantes métier, adaptateurs techniques ou bouchons de test — tandis que ses familles intermédiaires les plus générales demeurent purement abstraites. Chaque îlot concret s'ancre intégralement à l'intérieur d'un unique îlot de familles et en épouse strictement le domaine et la polarité, sans jamais pouvoir jeter de pont vers un autre domaine ni se raccorder directement aux traits.
+> 
+
 ## VI. État de l'art et positionnement
 
 Le modèle Clprolf se situe à la convergence de trois courants de recherche et d'ingénierie logicielle : la vérification architecturale statique, les langages et systèmes de types orientés composants ou traits, et la structuration topologique des architectures centrées sur le domaine et l'automatisation.
