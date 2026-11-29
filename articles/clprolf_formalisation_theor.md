@@ -293,6 +293,7 @@ $$\mathcal{M}_{\text{global}} = \{ \mathcal{M}_h \mid h \in \mathcal{H} \}$$
 * $\text{ComposantMetier}(c)$ : $c$ est un composant de logique métier pure (`@ClAgent`).
 * $\text{ComposantTech}(t)$ : $t$ est un service technique au service d'un agent (`@ClWorker`).
 * $\text{AgentSysteme}(s)$ : $s$ est une abstraction système orientée domaine (`@ClSystem`).
+* $\text{Composant}(c)$ : $c \in \mathcal{C}$ est un composant formel actif (métier, technique ou système).
 * $\text{Atome}(d)$ : $d \in \mathcal{D}$ est un atome architectural indivisible.
 * $\text{ButHumain}(G)$ : $G \in \mathcal{G}$ est un but fonctionnel.
 * $\text{DomaineMetier}(\mathcal{M})$ : $\mathcal{M} \in \mathcal{M}_{\text{global}}$ est un univers de règles et concepts métiers.
@@ -908,6 +909,12 @@ En cohérence avec son positionnement de **couche intermédiaire** entre la prog
 * **Extension à d'autres langages orientés objet :** Bien qu'ancré aujourd'hui dans Java et C# .NET, le noyau axiomatique de Clprolf est agnostique du langage hôte et peut être transposé à d'autres écosystèmes orientés objet typés statiquement (tels que TypeScript, Kotlin ou Scala).
 
 ---
+
+### 3. Réduction du surcoût structurel par l'outillage des IDE modernes (*Extract Interface*)
+ 
+Une critique fréquente adressée aux architectures imposant une séparation systématique entre contrat et implémentation réside dans le coût syntaxique (*boilerplate*) lié à la création d'une interface miroir `@ClFamily` pour chaque composant concret. Dans la pratique de l'ingénierie logicielle contemporaine, ce frein est largement neutralisé par les fonctionnalités natives de refactoring des environnements de développement modernes (tels qu'IntelliJ IDEA, Visual Studio ou VS Code), et plus particulièrement l'action d'extraction d'interface (*Extract Interface*).
+
+Sur le plan du modèle formel, l'opération d'extraction d'interface constitue l'opérateur pratique réalisant la projection de **Miroir** ($\text{Miroir}(c) = f'$) depuis le Monde Concret ($\mathcal{C}$) vers le Monde Abstrait ($\mathcal{I}$). L'IDE automatise la génération syntaxique du contrat et la mise à jour des signatures, tandis que le développeur conserve la maîtrise sémantique en qualifiant la polarité de la famille générée (`@ClAgent`, `@ClWorker` ou `@ClSystem`) et en isolant d'éventuelles capacités transverses vers des `@ClTrait`. L'alliance entre l'automatisation des IDE et la vérification statique en temps linéaire réduit ainsi le coût d'adoption du modèle à un effort négligeable, tout en préservant l'intégralité de ses garanties topologiques.
 
 ## Références bibliographiques
 

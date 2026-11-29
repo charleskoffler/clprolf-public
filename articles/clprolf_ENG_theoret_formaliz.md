@@ -271,6 +271,7 @@ Concrete components **never** directly implement technical interfaces (no parasi
 * $\text{BusinessComponent}(c)$: $c$ is a pure business logic component (`@ClAgent`).
 * $\text{TechComponent}(t)$: $t$ is a technical service serving an agent (`@ClWorker`).
 * $\text{SystemAgent}(s)$: $s$ is a domain-oriented system abstraction (`@ClSystem`).
+* $\text{Component}(c)$: $c \in \mathcal{C}$ is an active formal component (business, technical, or system).
 * $\text{Atom}(d)$: $d \in \mathcal{D}$ is an indivisible architectural atom.
 * $\text{HumanGoal}(G)$: $G \in \mathcal{G}$ is a functional goal.
 * $\text{BusinessDomain}(\mathcal{M})$: $\mathcal{M} \in \mathcal{M}_{\text{global}}$ is a universe of business rules and concepts.
@@ -455,19 +456,19 @@ $$\forall s \in \mathcal{S}_{\text{oop}} \; \Big( \text{OOPSubsystem}(s) \implie
 > 
 > **1. Topological Justification of the Three Component Roles (`@ClAgent`, `@ClWorker`, `@ClSystem`)**
 > 
-> * **The domain / medium duality generates the `ComposantMetier` – `ComposantTech` pair (Axioms 1b, 2, and 3):** Every automated task articulates two orthogonal dimensions: the logic of a business domain ($\mathcal{M}_h$) and an execution medium ($se_h$). Projected onto each part $p$ of the application ($\text{Simule}(p, m)$ versus $\text{Associe}(t, p)$), this duality enforces a strict separation at the level of the atom $d = (c, t)$ between the **business driver** (`ComposantMetier`, `@ClAgent`), which carries the rules and decisions of the sub-domain $m \subseteq \mathcal{M}_h$, and the **technical executor** (`ComposantTech`, `@ClWorker`), which operates on the medium without business logic.
+> * **The domain / medium duality generates the `BusinessComponent` – `TechComponent` pair (Axioms 1b, 2, and 3):** Every automated task articulates two orthogonal dimensions: the logic of a business domain ($\mathcal{M}_h$) and an execution medium ($se_h$). Projected onto each part $p$ of the application ($\text{Simulates}(p, m)$ versus $\text{Associates}(t, p)$), this duality enforces a strict separation at the level of the atom $d = (c, t)$ between the **business driver** (`BusinessComponent`, `@ClAgent`), which carries the rules and decisions of the sub-domain $m \subseteq \mathcal{M}_h$, and the **technical executor** (`TechComponent`, `@ClWorker`), which operates on the medium without business logic.
 > 
-> * **Infrastructure delegation generates the `AgentSysteme` (Axioms 2, 3, and 3c):** Infrastructure itself involves complex logic (network protocols, hardware buses, transactions, storage) that falls outside the business domain ($m = \emptyset$ in Axiom 2 for libraries and purely technical parts), yet goes beyond the role of a passive executor. Whenever a `ComposantTech` delegates this complexity ($\text{DelegueA}(t, s)$, Axiom 3c), the self-similarity of the atomic structure (Axiom 3) gives rise to a **system atom** $s = (a, w)$ governed by a dedicated driver—the **`AgentSysteme` (`@ClSystem`)**—which orchestrates infrastructure logic and drives its own low-level `ComposantTech` $w$.
+> * **Infrastructure delegation generates the `SystemAgent` (Axioms 2, 3, and 3c):** Infrastructure itself involves complex logic (network protocols, hardware buses, transactions, storage) that falls outside the business domain ($m = \emptyset$ in Axiom 2 for libraries and purely technical parts), yet goes beyond the role of a passive executor. Whenever a `TechComponent` delegates this complexity ($\text{DelegatesTo}(t, s)$, Axiom 3c), the self-similarity of the atomic structure (Axiom 3) gives rise to a **system atom** $s = (a, w)$ governed by a dedicated driver—the **`SystemAgent` (`@ClSystem`)**—which orchestrates infrastructure logic and drives its own low-level `TechComponent` $w$.
 > 
-> * **Exclusive partitioning and standalone forms (Axiom 4 and autonomous definitions):** Axiom 4 guarantees that these three roles form a disjoint partition of $\mathcal{C}$, while the autonomous definitions ($\text{ContientDirect}$ without $\text{Combine}$) allow each role to exist independently within a part $p$ whenever a driver/executor pairing is unnecessary (such as a pure business algorithm or a standalone technical utility).
+> * **Exclusive partitioning and standalone forms (Axiom 4 and standalone definitions):** Axiom 4 guarantees that these three roles form a disjoint partition of $\mathcal{C}$, while the standalone definitions ($\text{DirectlyContains}$ without $\text{Combines}$) allow each role to exist independently within a part $p$ whenever a driver/executor pairing is unnecessary (such as a pure business algorithm or a standalone technical utility).
 > 
 > 
 > **2. Consistency and Non-Circular Stratification of the System**
-> * **Teleological grounding without feedback (Axioms 1, 1b.1, and 1b.2):** The application ($\text{AppAutom}(A)$) is grounded in a task $h$ determined by a goal ($\text{ButHumain}(G)$), a unique domain ($\exists! \mathcal{M}$), and a unique medium ($\exists! se_h$). The definitional converse (Axiom 1b.2) closes this characterization at the teleological level without feeding back into lower software layers, ruling out any deductive cycles.
+> * **Teleological grounding without feedback (Axioms 1, 1b.1, and 1b.2):** The application ($\text{AutomApp}(A)$) is grounded in a task $h$ determined by a goal ($\text{HumanGoal}(G)$), a unique domain ($\exists! \mathcal{M}$), and a unique medium ($\exists! se_h$). The definitional converse (Axiom 1b.2) closes this characterization at the teleological level without feeding back into lower software layers, ruling out any deductive cycles.
 > 
-> * **Local exclusivity, directed recursion, and inheritance invariance (Axioms 3b, 3c, 4, and 5):** The uniqueness of the atom anchored by a driver $c$ is scoped to a single application $A$ ($d_1 = d_2$, preserving cross-application reuse). The $\text{DelegueA}$ delegation descends strictly toward the system substrate without ever reverting to a `ComposantMetier`, while Axiom 5 locks in domain invariance along inheritance hierarchies ($\text{HeriteDirectComposant} \implies \text{MemeDomaine}$).
+> * **Local exclusivity, directed recursion, and inheritance invariance (Axioms 3b, 3c, 4, and 5):** The uniqueness of the atom anchored by a driver $c$ is scoped to a single application $A$ ($d_1 = d_2$, preserving cross-application reuse). The $\text{DelegatesTo}$ delegation descends strictly toward the system substrate without ever reverting to a `BusinessComponent`, while Axiom 5 locks in domain invariance along inheritance hierarchies ($\text{DirectInheritComponent} \implies \text{SameDomain}$).
 > 
-> * **Structural bijection with OOP code (`*-VERS-CLPROLF` and `RECIPR-*`):** The forward and converse axioms establish a bijective correspondence ($\exists!$) between formal entities and annotated artifacts (`@ClAgent`, `@ClWorker`, `@ClSystem`, `SubsystemPOO`), with mutual exclusivity between `@ClAgent` and `@ClSystem` preventing any ambiguity when reconstructing an atom from a dependency injection.
+> * **Structural bijection with OOP code (`*-TO-CLPROLF` and `CONVERSE-*`):** The forward and converse axioms establish a bijective correspondence ($\exists!$) between formal entities and annotated artifacts (`@ClAgent`, `@ClWorker`, `@ClSystem`, `OOPSubsystem`), with mutual exclusivity between `@ClAgent` and `@ClSystem` preventing any ambiguity when reconstructing an atom from a dependency injection.
 >
 
 ## V. Interface Axioms and Theorems
@@ -807,10 +808,10 @@ $$\begin{aligned}
 
 > **Remark — Topological Compass of the Abstract ($\mathcal{I}$) and Concrete ($\mathcal{C}$) Worlds**
 > 
-> **Orientation Convention:** Throughout this document, the inheritance relation ($\text{HeriteDirect}(x, y)$) and anchoring relation ($\text{Miroir}(c, f)$) are consistently oriented **from child $x$ to parent $y$** ($x \to y$, consistent with the direction of UML generalization). Traversing a path therefore always progresses from the most specialized entities toward the most general abstractions.
+> **Orientation Convention:** Throughout this document, the inheritance relation ($\text{DirectInherit}(x, y)$) and anchoring relation ($\text{Mirror}(c, f)$) are consistently oriented **from child $x$ to parent $y$** ($x \to y$, consistent with the direction of UML generalization). Traversing a path therefore always progresses from the most specialized entities toward the most general abstractions.
 > 
 > **1. The Abstract World ($\mathcal{I} = \mathcal{F} \sqcup \mathcal{T}$): Family Islands and the Trait Canopy**
-> Under the preceding axioms, the directed acyclic graph $(\mathcal{I}, \text{HeriteDirect})$ is organized into a stratified geometry bounded by **sources** and **sinks**:
+> Under the preceding axioms, the directed acyclic graph $(\mathcal{I}, \text{DirectInherit})$ is organized into a stratified geometry bounded by **sources** and **sinks**:
 > 
 > * **Sources (zero in-degree) and family islands ($\mathcal{F}$):** Within $\mathcal{I}$, the most specialized `@ClFamily` interfaces (those from which no sub-family inherits) act as the **sources** of the lineages: no arcs enter them, and arrows leave them toward their parents. Considered in isolation, families form hermetic connected components that are strictly single-domain and single-polarity (Axioms 6 and 6b).
 > 
@@ -878,6 +879,14 @@ Consistent with its positioning as an **intermediate layer** between object-orie
 * **Complementarity with macro-architecture rules:** Although outside Clprolf's intermediate core, semantic qualifications (`@ClAgent`, `@ClWorker`, `@ClSystem`) and partitioning into parts ($\mathcal{P}_A$) provide a natural foundation on which a macro-architecture can build to express its own isolation or call-direction rules.
 * **Diagnostic tooling and topological inspection:** Exploiting the structure of atoms ($\mathcal{D}$), parts ($\mathcal{P}_A$), and inheritance/family hierarchies opens the way to static analysis tools capable of mapping an application—inventorying agents, workers, and systems, visualizing inheritance, and identifying complete atoms or standalone components.
 * **Extension to other object-oriented languages:** While currently anchored in Java and C# .NET, Clprolf's axiomatic core is host-language agnostic and can be transposed to other statically typed object-oriented ecosystems (such as TypeScript, Kotlin, or Scala).
+
+---
+
+### 3. Mitigating Structural Overhead via Modern IDE Refactoring (*Extract Interface*)
+
+A common criticism leveled against architectures enforcing a systematic separation between contract and implementation concerns the syntactic overhead (*boilerplate*) of maintaining a mirror `@ClFamily` interface for every concrete component. In contemporary software engineering practice, this friction is largely neutralized by the native refactoring capabilities of modern Integrated Development Environments (such as IntelliJ IDEA, Visual Studio, or VS Code)—most notably automated *Extract Interface* actions.
+
+Within the formal model, the *Extract Interface* refactoring acts as the operational counterpart to the **Mirror** projection ($\text{Mirror}(c) = f'$) from the Concrete World ($\mathcal{C}$) into the Abstract World ($\mathcal{I}$). The IDE automates the syntactic generation of the contract and signature synchronization, allowing the architect to focus exclusively on semantic qualification—assigning the target polarity (`@ClAgent`, `@ClWorker`, or `@ClSystem`) to the extracted family and factoring cross-cutting capabilities into `@ClTrait` interfaces. Combining IDE-driven refactoring with linear-time static checking thus lowers the practical cost of the Mirror invariant to near zero while preserving all topological guarantees.
 
 ---
 
