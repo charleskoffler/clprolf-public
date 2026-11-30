@@ -54,14 +54,16 @@ Feel free to reach out by email if you want more information
 
 ## Examples
 
-* [**Spring boot integration example**](https://github.com/charleskoffler/clprolf-public/tree/main/examples/clprolf_weather)
+* [**(Java) Spring boot integration example**](https://github.com/charleskoffler/clprolf-public/tree/main/examples/clprolf_weather)
+
+* [**(Java) Graphs example**](https://github.com/charleskoffler/clprolf-public/tree/main/examples/java/examples.graphe)
+
+* [**(Java) Snake**](https://github.com/charleskoffler/clprolf-public/tree/main/examples/snake-game)
+
+* [**(Java) Spring Kafka example**](https://github.com/charleskoffler/clprolf-public/tree/main/examples/java/kafka-messaging)
 
 * [**(.NET C#) WPF Example**](https://github.com/charleskoffler/clprolf-public/tree/main/examples/Clprolf.Examples.WPF)
 
 * [**(.NET C#) Graphs example**](https://github.com/charleskoffler/clprolf-public/tree/main/examples/dotnet/Clprolf.Examples.Graphs)
 
-* [**(Java)Graphs example**](https://github.com/charleskoffler/clprolf-public/tree/main/examples/java/examples.graphe)
-
-* [**(Java) Snake**](https://github.com/charleskoffler/clprolf-public/tree/main/examples/snake-game)
-
-* [**(Java) Spring Kafka example**](https://github.com/charleskoffler/clprolf-public/tree/main/examples/java/kafka-messaging)
+* [**(.NET C#) Rubik's cube example**](https://github.com/charleskoffler/rubiks-algos-net)
