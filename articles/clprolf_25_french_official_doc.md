@@ -80,7 +80,7 @@ Clprolf s'appuie sur une étude théorique qui apporte une assise formelle à so
 
 Les utilisateurs qui souhaitent approfondir les fondements conceptuels et formels du framework peuvent consulter l'article :
 
-* [**Formalisation axiomatique d'une topologie logicielle orientée objet et vérification statique des domaines : le modèle Clprolf**](https://doi.org/10.5281/zenodo.24310061) *(Preprint Zenodo)*
+* [**Formalisation axiomatique d'une topologie logicielle orientée objet et vérification statique des domaines : le modèle Clprolf**](https://doi.org/10.5281/zenodo.24652696) *(Preprint Zenodo)*
 
 ---
 
@@ -673,7 +673,7 @@ public interface ExternalApi {
 * En Clprolf, les interfaces `Family` permettent d'avoir un miroir des composants, mais sans implémentation.
 Le contrat est plus exigeant qu'en Java ou C#, car la classe doit, en plus des méthodes, être un composant du type visé(`ClAgent`, `ClWorker`, ou `ClSystem`).
 Enfin, le contrat est que la classe n'implémente que cette interface family, et pas d'autres, pour avoir un miroir entre les interfaces et leurs implémentations.
-Par contre, plusieurs composants(classes) peuvent implémenter même interface `ClFamily`.
+Par contre, plusieurs composants(classes) peuvent implémenter une même interface `ClFamily`.
 
 Une `Family` est toujours le reflet structurel de son implémentation. Cela permet notamment d’obtenir un loose coupling systématique.
 L’implémentation de plusieurs interfaces family n’est pas supprimée, mais déplacée vers la `Family` implémentée par la classe. Tout reste donc possible.

@@ -1,3 +1,4 @@
+
 # Clprolf — Embedded DSL (EDSL) and Architectural Framework
 
 ## Target Use Cases and Prerequisites
@@ -80,7 +81,7 @@ Clprolf is supported by a formal study that provides a theoretical foundation fo
 
 For readers interested in the conceptual and formal foundations of the framework, see:
 
-* [**Axiomatic Formalization of an Object-Oriented Software Topology and Static Domain Verification: The Clprolf Model**](https://doi.org/10.5281/zenodo.24310061) *(Zenodo Preprint)*
+* [**Axiomatic Formalization of an Object-Oriented Software Topology and Static Domain Verification: The Clprolf Model**](https://doi.org/10.5281/zenodo.24652696) *(Zenodo Preprint)*
   
 
 # I) The Two Fundamental Principles
