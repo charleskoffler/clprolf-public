@@ -62,6 +62,8 @@ Feel free to reach out by email if you want more information
 
 * [**(Java) Spring Kafka example**](https://github.com/charleskoffler/clprolf-public/tree/main/examples/java/kafka-messaging)
 
+* [**(Java) SmuEngine**](https://github.com/charleskoffler/math_s_mu)
+
 * [**(.NET C#) WPF Example**](https://github.com/charleskoffler/clprolf-public/tree/main/examples/Clprolf.Examples.WPF)
 
 * [**(.NET C#) Graphs example**](https://github.com/charleskoffler/clprolf-public/tree/main/examples/dotnet/Clprolf.Examples.Graphs)
